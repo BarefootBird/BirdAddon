@@ -29,7 +29,7 @@ object BearTracker {
     }
 
     fun updateBearSpawnSpot () {
-        if (spawning()) {
+        if (!spawning()) {
             if (ParticleTrails.spawnPrediction.y != 0.0 && SpiritBear.experimental) {
                 spawnSpot = ParticleTrails.spawnPrediction
                 return
