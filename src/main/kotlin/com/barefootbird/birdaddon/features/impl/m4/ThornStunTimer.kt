@@ -13,9 +13,7 @@ import com.odtheking.odin.events.TickEvent
 import com.odtheking.odin.events.core.on
 import com.odtheking.odin.events.core.onReceive
 import com.odtheking.odin.features.Module
-import com.odtheking.odin.utils.Colors
 import com.odtheking.odin.utils.render.drawText
-import com.odtheking.odin.utils.render.textDim
 import com.odtheking.odin.utils.skyblock.dungeon.DungeonClass
 import com.odtheking.odin.utils.skyblock.dungeon.DungeonUtils
 import com.odtheking.odin.utils.toFixed
@@ -30,8 +28,8 @@ object ThornStunTimer: Module(
     description = "Shows information relevant to the stun",
     category = Category.M4
 ) {
-    private val hud by HUD(name, "Displays how long thorn is stunned for", false) { example ->
-        textDim(timerText(example), 0, 0, Colors.WHITE)
+    private val hud by TextHUD(name, "Displays how long thorn is stunned for", false, example = { parseTemplate(notStunnedText) }) {
+        timerText()
     }
 
     private val onlyShowOnHealer by BooleanSetting("Only show on healer", true, "Only shows stun related features when you're on healer")
@@ -57,8 +55,7 @@ object ThornStunTimer: Module(
     private fun parseTemplate(template: String): String {
         return template.replace($$"$timer", "${(timer / 20.0).toFixed(decimals)}s")
     }
-    private fun timerText (example: Boolean): String {
-        if (example) return parseTemplate(notStunnedText)
+    private fun timerText(): String {
         if (!BossLifecycle.inBoss()) return ""
         if (onlyShowOnHealer && DungeonUtils.currentDungeonPlayer.clazz != DungeonClass.HEALER) return ""
 

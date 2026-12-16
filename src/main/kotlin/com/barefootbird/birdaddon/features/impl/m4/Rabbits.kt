@@ -19,6 +19,7 @@ import com.odtheking.odin.utils.render.textDim
 import com.odtheking.odin.utils.skyblock.dungeon.DungeonClass
 import com.odtheking.odin.utils.skyblock.dungeon.DungeonUtils
 import com.odtheking.odin.utils.toFixed
+import net.minecraft.client.gui.GuiGraphicsExtractor
 import net.minecraft.world.entity.ambient.Bat
 import net.minecraft.world.entity.animal.cow.Cow
 import net.minecraft.world.entity.animal.rabbit.Rabbit
@@ -34,16 +35,8 @@ object Rabbits: Module(
     private val showRabbitsInHutch by BooleanSetting("Show Rabbits in hutch", true, "Shows how many rabbits are in a hutch")
     private val hideHutchesWhen0 by BooleanSetting("Hide hutch when 0", true, "Hides the hutch counters when there's no rabbits in the hutch")
 
-    private val hud by HUD("Rabbit countdown", "Displays the time until rabbits spawn in HUD", true) { example ->
-        val lines = displayLines(example)
-        var width = 0
-        var height = 0
-        lines.forEachIndexed { index, line ->
-            val (lineWidth, lineHeight) = textDim(line, 0, index * 9, Colors.WHITE)
-            width = maxOf(width, lineWidth)
-            height = (index * 9) + lineHeight
-        }
-        width to height
+    private val hud by HUD("Rabbit countdown", "Displays the time until rabbits spawn in HUD", true, example = { drawLines(exampleLines()) }) {
+        drawLines(displayLines())
     }
 
     private val decimals by NumberSetting("Decimals", 2, 1..2, 1, "How many decimals to show").withDependency { hud.enabled }
@@ -77,15 +70,26 @@ object Rabbits: Module(
 
     private const val RABBIT_SPAWN_TIME = 630
 
-    private fun displayLines(example: Boolean): List<String> {
-        if (example) {
-            return listOf(
-                "§b$displayText 31.5s",
-                "§dGround: 3",
-                "§fBats: 1"
-            )
+    private fun GuiGraphicsExtractor.drawLines(lines: List<String>): Pair<Int, Int> {
+        var width = 0
+        var height = 0
+        lines.forEachIndexed { index, line ->
+            val (lineWidth, lineHeight) = textDim(line, 0, index * 9, Colors.WHITE)
+            width = maxOf(width, lineWidth)
+            height = (index * 9) + lineHeight
         }
+        return width to height
+    }
 
+    private fun exampleLines(): List<String> {
+        return listOf(
+            "§b$displayText 31.5s",
+            "§dGround: 3",
+            "§fBats: 1"
+        )
+    }
+
+    private fun displayLines(): List<String> {
         if (!BossLifecycle.inBoss() || DungeonUtils.floor?.isMM != true) return emptyList()
 
         val lines = mutableListOf<String>()

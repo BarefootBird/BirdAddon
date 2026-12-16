@@ -8,6 +8,7 @@ import com.odtheking.odin.clickgui.settings.impl.BooleanSetting
 import com.odtheking.odin.features.Module
 import com.odtheking.odin.utils.Colors
 import com.odtheking.odin.utils.render.textDim
+import net.minecraft.client.gui.GuiGraphicsExtractor
 
 object OverkillDisplay : Module(
     name = "Overkill Display",
@@ -41,10 +42,11 @@ object OverkillDisplay : Module(
         val amount: Int
     )
 
-    private val hud by HUD(name, "Displays the overkill", false) {
-        if (!BossLifecycle.inBoss()) return@HUD 0 to 0
+    private val hud by HUD(name, "Displays the overkill", false, example = { drawOverkill() }) {
+        if (BossLifecycle.inBoss()) drawOverkill()
+    }
 
-
+    private fun GuiGraphicsExtractor.drawOverkill(): Pair<Int, Int> {
         val counts = KillTracker.overkill
 
         val types = Mobs.animalTypes
@@ -77,7 +79,7 @@ object OverkillDisplay : Module(
             }
         }
 
-        if (compactMode) {
+        return if (compactMode) {
             var x = 0
             visibleCounters.zip(texts).forEach { (counter, text) ->
                 val (width, _) = textDim(text, x, 0, counter.color)

@@ -24,6 +24,7 @@ import com.odtheking.odin.clickgui.settings.impl.StringSetting
 import com.odtheking.odin.events.RenderExtractEvent
 import com.odtheking.odin.utils.render.drawLine
 import com.odtheking.odin.utils.skyblock.dungeon.DungeonUtils
+import net.minecraft.client.gui.GuiGraphicsExtractor
 import java.io.File
 
 object SpiritBear: Module(
@@ -33,25 +34,15 @@ object SpiritBear: Module(
     category = Category.M4
 ) {
 
-    private val hud by HUD(name, "Displays the current state of Spirit Bear in the HUD.", true) { example ->
-        textDim(timerText(example), 0, 0, Colors.WHITE)
+    private val hud by TextHUD(name, "Displays the current state of Spirit Bear in the HUD.", true, example = { parseTemplate(killPhaseText, 1, "§c1.55s", 0, 30) }) {
+        timerText()
     }
     val experimental by BooleanSetting("Experimental Bear Timer", false,"More accurate timer, but sometimes its really wrong")
     val experimentalRender by BooleanSetting("Render Experimental Prediction", false, "Renders the particle predictions used in the experimental timer").withDependency { experimental }
     val interpolation by BooleanSetting("Smooth Line", false, "Makes the progress of the line smooth").withDependency { experimentalRender }
 
-    private val splitsHud by HUD("Spirit Bear Splits", "Displays Spirit Bear split times in the HUD.", true) { example ->
-        val lines = splitLines(example)
-        var width = 0
-        var height = 0
-
-        lines.forEachIndexed { index, line ->
-            val (lineWidth, lineHeight) = textDim(line, 0, index * 9, Colors.WHITE)
-            width = maxOf(width, lineWidth)
-            height = (index * 9) + lineHeight
-        }
-
-        width to height
+    private val splitsHud by HUD("Spirit Bear Splits", "Displays Spirit Bear split times in the HUD.", true, example = { drawLines(exampleSplitLines()) }) {
+        drawLines(splitLines())
     }
 
     private val killPhaseText by StringSetting(
@@ -108,10 +99,7 @@ object SpiritBear: Module(
         val killTime: Int
     )
 
-    private fun timerText(example: Boolean): String {
-
-        if (example) return parseTemplate(killPhaseText, 1, "§c1.55s", 0, 30)
-
+    private fun timerText(): String {
         if (!BossLifecycle.inBoss()) return ""
 
         val text = when {
@@ -147,13 +135,27 @@ object SpiritBear: Module(
             .replace($$"$cap", cap.toString())
     }
 
-    private fun splitLines(example: Boolean): List<String> {
-        if (example) {
-            return listOf(
-                splitLine(1, "12.35s", "15.40s", "15.40s", formatKillTime(3), "15.40s"),
-                splitTotalLine(1, "12.35s", "15.40s", "15.40s", formatKillTime(3), "15.40s")
-            )
+    private fun GuiGraphicsExtractor.drawLines(lines: List<String>): Pair<Int, Int> {
+        var width = 0
+        var height = 0
+
+        lines.forEachIndexed { index, line ->
+            val (lineWidth, lineHeight) = textDim(line, 0, index * 9, Colors.WHITE)
+            width = maxOf(width, lineWidth)
+            height = (index * 9) + lineHeight
         }
+
+        return width to height
+    }
+
+    private fun exampleSplitLines(): List<String> {
+        return listOf(
+            splitLine(1, "12.35s", "15.40s", "15.40s", formatKillTime(3), "15.40s"),
+            splitTotalLine(1, "12.35s", "15.40s", "15.40s", formatKillTime(3), "15.40s")
+        )
+    }
+
+    private fun splitLines(): List<String> {
         if (!BossLifecycle.inBoss()) return emptyList()
 
         val lines = completedSplits.sortedBy { it.bear }.map { split ->

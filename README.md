@@ -11,7 +11,7 @@ This mod is an addon for **Odin**:
 
 - Odin must be installed to use Bird Addon
 - The compatible Odin/Minecraft version can be found on the release page
-- Use `/od` or `/birdaddon` to open the config
+- Use `/birdaddon` to open the config
 
 # Features
 - Mob highlight
@@ -31,10 +31,7 @@ This mod is an addon for **Odin**:
 # Commands
 
 ## All features
-All features can be found under the M4 category in:
-- `/od`
-- `/odin`
-- `/birdaddon`
+All features can be found under the M4 category in `/birdaddon`
 
 ## Waypoints
 Waypoints can be edited during or after a boss fight, or on the private islands of `catgirlm4` or `M4Miku`.

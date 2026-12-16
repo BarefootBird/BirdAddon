@@ -9,9 +9,12 @@ import com.barefootbird.birdaddon.features.impl.m4.Decoy
 import com.barefootbird.birdaddon.features.impl.m4.ExtraStats
 import com.barefootbird.birdaddon.features.impl.m4.HideMessages
 import com.barefootbird.birdaddon.features.impl.m4.Titles
+import com.odtheking.odin.clickgui.ClickGUI
+import com.odtheking.odin.clickgui.ui.Panel
 import com.odtheking.odin.config.ModuleConfig
 import com.odtheking.odin.events.core.EventBus
 import com.odtheking.odin.features.ModuleManager
+import com.odtheking.odin.features.impl.render.ClickGUIModule
 import com.barefootbird.birdaddon.features.impl.m4.Highlight
 import com.barefootbird.birdaddon.features.impl.m4.MobCounters
 import com.barefootbird.birdaddon.features.impl.m4.OverkillDisplay
@@ -25,6 +28,7 @@ import com.barefootbird.birdaddon.features.impl.m4.ThornStunTimer
 import com.barefootbird.birdaddon.features.impl.m4.Trajectories
 import com.barefootbird.birdaddon.features.impl.m4.Waypoints
 import com.barefootbird.birdaddon.utils.state.BowTracker
+import com.barefootbird.birdaddon.utils.Category
 import com.barefootbird.birdaddon.utils.Islands
 import com.barefootbird.birdaddon.utils.state.BearTracker
 import com.barefootbird.birdaddon.utils.state.BossLifecycle
@@ -39,6 +43,12 @@ import org.apache.logging.log4j.LogManager
 object BirdAddon : ClientModInitializer {
     val logger = LogManager.getLogger(BirdAddon::class.java.name)
 
+    val clickGUI: ClickGUI by lazy {
+        val category = Category.M4
+        val modules = ModuleManager.modulesByCategory[category].orEmpty()
+        val data = ClickGUIModule.panelSetting.getOrPut(category.name) { ClickGUIModule.PanelData(category.x, category.y) }
+        ClickGUI(listOf(Panel(category, modules, data)))
+    }
 
     override fun onInitializeClient() {
         logger.info("BirdAddon initialized")

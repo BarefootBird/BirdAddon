@@ -13,8 +13,6 @@ import com.odtheking.odin.events.TickEvent
 import com.odtheking.odin.events.core.on
 import com.odtheking.odin.events.core.onSend
 import com.odtheking.odin.features.Module
-import com.odtheking.odin.utils.Colors
-import com.odtheking.odin.utils.render.textDim
 import com.odtheking.odin.utils.skyblock.dungeon.DungeonClass
 import com.odtheking.odin.utils.skyblock.dungeon.DungeonUtils
 import com.odtheking.odin.utils.toFixed
@@ -30,8 +28,8 @@ object Tac: Module(
     description = "Stuff for tactical insertion",
     category = Category.M4
 ) {
-    private val hud by HUD(name, "Displays how much time is left on the Tactical Insertion ability", false) { example ->
-        textDim(timerText(example), 0, 0, Colors.WHITE)
+    private val hud by TextHUD(name, "Displays how much time is left on the Tactical Insertion ability", false, example = { "${prefix}1.55s" }) {
+        timerText()
     }
     private val tacTimer by BooleanSetting("Tac Timer", true, "Timer for tac")
     private val outsideOfM4 by BooleanSetting("Show Tac Timer out of m4", false, "Shows tac timer outside of m4").withDependency { tacTimer }
@@ -41,8 +39,7 @@ object Tac: Module(
     private val printTimeOnlyOnTank by BooleanSetting("Print Time Only On Tank", true, "Prints the tac time only when on tank")
     private val printTacToPartyChat by BooleanSetting("Print Tac to pchat", true, "Prints tac time to party chat")
 
-    private fun timerText (example: Boolean): String {
-        if (example) return "${prefix}1.55s"
+    private fun timerText(): String {
         if (!BossLifecycle.inBoss() && !outsideOfM4) return ""
         if (tacTime >= 0) {
             return "$prefix${(tacTime / 20.0).toFixed(2)}s"
