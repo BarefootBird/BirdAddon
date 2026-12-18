@@ -31,10 +31,6 @@ import net.minecraft.world.entity.EntityTypes
  * boss room yourself. Outside floor 4 every listener returns on its first check.
  */
 object Boss {
-    private val welcomeRegex = Regex("^\\[BOSS] Thorn: Welcome Adventurers! I am Thorn, the Spirit! And host of the Vegan Trials!$")
-    private const val BEAR_SPAWNED = "A Spirit Bear has appeared!"
-    private const val BOW_DROPPED = "The Spirit Bow has dropped!"
-    private val bowPickupRegex = Regex("^.* picked up the Spirit Bow!$")
 
     @Volatile private var welcomeTick = -1L
     @Volatile private var endTick = -1L
@@ -72,22 +68,26 @@ object Boss {
     init {
         onReceive<ClientboundSystemChatPacket> {
             if (overlay() || !onFloor4()) return@onReceive
-            val text = content().string.noControlCodes
-            when {
-                welcomeRegex.matches(text) -> if (!started) start()
-                !running -> {}
-                text == BEAR_SPAWNED -> if (inBoss()) BearTracker.appeared(ticks)
-                text == BOW_DROPPED -> if (inBoss()) BearTracker.killed(ticks)
-                text.trimStart().startsWith("☠ Defeated Thorn") -> {
+            val message = BossMessage.of(content().string.noControlCodes) ?: return@onReceive
+            if (message == BossMessage.WELCOME) {
+                if (!started) start()
+                return@onReceive
+            }
+            if (!running) return@onReceive
+            when (message) {
+                BossMessage.BEAR_SPAWNED -> if (inBoss()) BearTracker.appeared(ticks)
+                BossMessage.BOW_DROPPED -> if (inBoss()) BearTracker.killed(ticks)
+                BossMessage.DEFEATED -> {
                     endTick = ServerTick.now
                     post(M4Event.End(ticks))
                 }
+                else -> {}
             }
         }
 
         onReceive<ClientboundSetSubtitleTextPacket> {
             if (!running || !inBoss()) return@onReceive
-            if (text.string.noControlCodes.matches(bowPickupRegex)) post(M4Event.BowPickup(ticks))
+            if (BossMessage.isBowPickup(text.string.noControlCodes)) post(M4Event.BowPickup(ticks))
         }
 
         onReceive<ClientboundAddEntityPacket> {
@@ -118,5 +118,26 @@ object Boss {
         welcomeTick = -1
         endTick = -1
         finalHitAt = -1
+    }
+}
+
+/** The chat lines that move the boss fight along, already stripped of colour codes. */
+internal enum class BossMessage {
+    WELCOME, BEAR_SPAWNED, BOW_DROPPED, DEFEATED;
+
+    companion object {
+        private val welcomeRegex = Regex("^\\[BOSS] Thorn: Welcome Adventurers! I am Thorn, the Spirit! And host of the Vegan Trials!$")
+        private val bowPickupRegex = Regex("^.* picked up the Spirit Bow!$")
+
+        fun of(text: String): BossMessage? = when {
+            welcomeRegex.matches(text) -> WELCOME
+            text == "A Spirit Bear has appeared!" -> BEAR_SPAWNED
+            text == "The Spirit Bow has dropped!" -> BOW_DROPPED
+            text.trimStart().startsWith("☠ Defeated Thorn") -> DEFEATED
+            else -> null
+        }
+
+        /** A title subtitle saying someone picked up the bow. */
+        fun isBowPickup(subtitle: String) = bowPickupRegex.matches(subtitle)
     }
 }

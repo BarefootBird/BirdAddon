@@ -28,6 +28,10 @@ dependencies {
     modRuntimeOnly("me.djtheredstoner:DevAuth-fabric:${property("devauth_version")}")
     // Bundled inside the mod jar, since nothing else provides it at runtime
     include(modImplementation("com.github.stivais:Commodore:${property("commodore_version")}")!!)
+
+    testImplementation("org.junit.jupiter:junit-jupiter-api:5.10.1")
+    testRuntimeOnly("org.junit.jupiter:junit-jupiter-engine:5.10.1")
+    testRuntimeOnly("org.junit.platform:junit-platform-launcher:1.10.1")
 }
 
 loom {
@@ -49,6 +53,10 @@ afterEvaluate {
 }
 
 tasks {
+    test {
+        useJUnitPlatform()
+    }
+
     remapJar {
         archiveFileName.set(
             "${project.name}-${version}-${project.property("minecraft_version")}.jar"

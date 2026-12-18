@@ -24,17 +24,16 @@ import kotlin.math.sin
  * one spawns. Changed only on the network thread, like [Boss]; see there for how the game thread reads it.
  */
 object BearTracker {
-    /** Ticks since Welcome for each bear, in order. */
-    @Volatile var spawnStartTimes: List<Int> = emptyList()
-        private set
-    @Volatile var spawnTimes: List<Int> = emptyList()
-        private set
-    @Volatile var killTimes: List<Int> = emptyList()
+    /** Replaced whole on every change, so one read gives a consistent picture. */
+    @Volatile var progress = BearProgress()
         private set
 
+    /** Ticks since Welcome for each bear, in order. */
+    val spawnStartTimes: List<Int> get() = progress.spawnStartTimes
+    val spawnTimes: List<Int> get() = progress.spawnTimes
+    val killTimes: List<Int> get() = progress.killTimes
     /** Spirits killed towards the next bear. */
-    @Volatile var kills = 0
-        private set
+    val kills: Int get() = progress.kills
     val maxKills: Int get() = if (Dungeon.floor?.isMM == true) 30 else 25
 
     /** Spirits killed while a bear was spawning or alive, which count for nothing, by type. */
@@ -55,41 +54,40 @@ object BearTracker {
     private val lamps get() = if (Dungeon.floor?.isMM == true) Arena.M4_LAMPS else Arena.F4_LAMPS
     private val lastLamp = BlockPos(7, 77, 34)
 
-    fun spawning(): Boolean = spawnStartTimes.size > spawnTimes.size
-    fun spawned(): Boolean = spawnTimes.size > killTimes.size
+    fun spawning(): Boolean = progress.spawning
+    fun spawned(): Boolean = progress.spawned
 
     private fun emptyOverkill(): Map<Class<out Entity>, Int> = Mobs.animalTypes.associateWith { 0 }
 
     /** "A Spirit Bear has appeared!" */
-    internal fun appeared(tick: Int) {
-        spawnTimes = spawnTimes + tick
-        Boss.post(M4Event.BearSpawn(tick))
-    }
+    internal fun appeared(tick: Int) = apply(progress.appeared(tick))
 
     /** "The Spirit Bow has dropped!" */
-    internal fun killed(tick: Int) {
-        if (!spawned()) return
-        killTimes = killTimes + tick
-        kills = 0
-        bearTimer = -1
-        Boss.post(M4Event.BearKill(tick))
+    internal fun killed(tick: Int) = apply(progress.killed(tick))
+
+    private fun apply(result: Pair<BearProgress, BearProgress.Change?>) {
+        val (next, change) = result
+        progress = next
+        when (change) {
+            BearProgress.Change.SPAWN_START -> {
+                bearTimer = SPAWN_TICKS
+                Boss.post(M4Event.BearSpawnStart(next.spawnStartTimes.last()))
+            }
+            BearProgress.Change.SPAWN -> Boss.post(M4Event.BearSpawn(next.spawnTimes.last()))
+            BearProgress.Change.KILL -> {
+                bearTimer = -1
+                Boss.post(M4Event.BearKill(next.killTimes.last()))
+            }
+            null -> {}
+        }
     }
 
-    private fun startSpawn() {
-        if (spawning() || spawned()) return
-        val tick = Boss.ticks
-        spawnStartTimes = spawnStartTimes + tick
-        bearTimer = SPAWN_TICKS
-        Boss.post(M4Event.BearSpawnStart(tick))
-    }
-
-    /** A lamp turned to sea lantern. Raises the kill count if death packets were missed. */
+    /** A lamp turned to sea lantern. */
     private fun lampLit(pos: BlockPos, state: BlockState) {
         if (!state.`is`(Blocks.SEA_LANTERN)) return
         val index = lamps.indexOf(pos)
         if (index < 0) return
-        if (kills < maxKills && index + 1 > kills) kills = index + 1
-        if (pos == lastLamp) startSpawn()
+        apply(progress.lampLit(index, pos == lastLamp, Boss.ticks, maxKills))
     }
 
     init {
@@ -98,12 +96,8 @@ object BearTracker {
             val level = mc.level ?: return@onReceive
             val entity = getEntity(level) ?: return@onReceive
             val type = Mobs.animalTypes.firstOrNull { it.isInstance(entity) } ?: return@onReceive
-            if (!spawning() && !spawned()) {
-                kills++
-                if (kills >= maxKills) startSpawn()
-            } else {
-                overkill = overkill + (type to overkill.getValue(type) + 1)
-            }
+            if (progress.counting) apply(progress.mobDied(Boss.ticks, maxKills))
+            else overkill = overkill + (type to overkill.getValue(type) + 1)
         }
 
         onReceive<ClientboundBlockUpdatePacket> {
@@ -134,10 +128,7 @@ object BearTracker {
     }
 
     internal fun reset() {
-        spawnStartTimes = emptyList()
-        spawnTimes = emptyList()
-        killTimes = emptyList()
-        kills = 0
+        progress = BearProgress()
         overkill = emptyOverkill()
         bearTimer = -1
     }

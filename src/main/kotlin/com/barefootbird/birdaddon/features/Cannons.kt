@@ -7,6 +7,7 @@ import com.barefootbird.birdaddon.state.Boss
 import com.barefootbird.birdaddon.state.Dungeon
 import net.minecraft.world.entity.Entity
 import net.minecraft.world.entity.EntityDimensions
+import net.minecraft.world.phys.AABB
 import net.minecraft.world.phys.Vec3
 import net.minecraft.world.phys.shapes.CollisionContext
 
@@ -48,11 +49,13 @@ internal object Cannons {
         val level = mc.level ?: return null
         if (level.chunkSource.getChunkNow(0, 0) == null) return null
         val context = CollisionContext.empty()
-        return shots.map { (start, velocity) ->
-            val (feet, _) = Flight.fly(start, velocity, COW_SIZE) { move, box -> Entity.collideBoundingBox(context, move, box, level, emptyList()) }
-            Flight.smooth(feet.map { it.add(0.0, COW_SIZE.height() / 2.0, 0.0) })
-        }
+        return flights { move, box -> Entity.collideBoundingBox(context, move, box, level, emptyList()) }
+            .map { (feet, _) -> Flight.smooth(feet.map { it.add(0.0, COW_SIZE.height() / 2.0, 0.0) }) }
     }
+
+    /** Each cannon's flight, feet positions per tick and whether it landed, against [collide]. */
+    fun flights(collide: (Vec3, AABB) -> Vec3): List<Pair<List<Vec3>, Boolean>> =
+        shots.map { (start, velocity) -> Flight.fly(start, velocity, COW_SIZE, collide) }
 
     private fun inM4() = Boss.inBoss() && Dungeon.floor?.isMM == true && Boss.started
 
