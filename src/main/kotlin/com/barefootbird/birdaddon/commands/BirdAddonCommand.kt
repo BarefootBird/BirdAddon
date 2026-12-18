@@ -2,8 +2,8 @@ package com.barefootbird.birdaddon.commands
 
 import com.barefootbird.birdaddon.BirdAddon
 import com.github.stivais.commodore.Commodore
-import com.odtheking.odin.utils.handlers.schedule
-import com.odtheking.odin.OdinMod.mc
+import com.barefootbird.birdaddon.core.schedule
+import com.barefootbird.birdaddon.core.mc
 
 val mainCommand = Commodore("birdaddon") {
     runs {

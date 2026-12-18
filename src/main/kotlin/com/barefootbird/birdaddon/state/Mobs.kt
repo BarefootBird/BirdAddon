@@ -1,11 +1,11 @@
-package com.barefootbird.birdaddon.utils.state
+package com.barefootbird.birdaddon.state
 
 import com.barefootbird.birdaddon.features.impl.m4.Highlight
-import com.odtheking.odin.OdinMod
-import com.odtheking.odin.events.TickEvent
-import com.odtheking.odin.events.LevelEvent
-import com.odtheking.odin.events.core.on
-import com.odtheking.odin.utils.Colors
+import com.barefootbird.birdaddon.core.mc
+import com.barefootbird.birdaddon.core.events.TickEvent
+import com.barefootbird.birdaddon.core.events.LevelEvent
+import com.barefootbird.birdaddon.core.events.on
+import com.barefootbird.birdaddon.core.Colors
 import com.odtheking.odin.utils.skyblock.dungeon.DungeonUtils
 import net.minecraft.world.entity.Entity
 import net.minecraft.world.entity.ambient.Bat
@@ -94,7 +94,7 @@ object Mobs {
                 var thornNew: Ghast? = null
                 var bearNew: Player? = null
 
-                val allEntities = OdinMod.mc.level
+                val allEntities = mc.level
                     ?.getEntities(null, searchBox)
                     ?: return@runCatching
 

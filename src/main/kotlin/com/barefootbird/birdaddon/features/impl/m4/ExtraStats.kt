@@ -1,15 +1,15 @@
 package com.barefootbird.birdaddon.features.impl.m4
 
 import com.barefootbird.birdaddon.events.M4Event
-import com.barefootbird.birdaddon.utils.state.BowTracker
-import com.barefootbird.birdaddon.utils.Category
-import com.barefootbird.birdaddon.utils.state.Timers
-import com.barefootbird.birdaddon.utils.modMessage
-import com.barefootbird.birdaddon.utils.state.BearTracker
+import com.barefootbird.birdaddon.state.BowTracker
+import com.barefootbird.birdaddon.core.Category
+import com.barefootbird.birdaddon.state.Timers
+import com.barefootbird.birdaddon.core.modMessage
+import com.barefootbird.birdaddon.state.BearTracker
 import com.odtheking.odin.clickgui.settings.impl.BooleanSetting
-import com.odtheking.odin.events.core.on
-import com.odtheking.odin.features.Module
-import com.odtheking.odin.utils.toFixed
+import com.barefootbird.birdaddon.core.events.on
+import com.barefootbird.birdaddon.core.Module
+import com.barefootbird.birdaddon.core.toFixed
 import kotlinx.coroutines.DelicateCoroutinesApi
 import kotlinx.coroutines.GlobalScope
 import kotlinx.coroutines.delay

@@ -2,19 +2,19 @@ package com.barefootbird.birdaddon.features.impl.m4
 
 
 import com.barefootbird.birdaddon.events.M4Event
-import com.barefootbird.birdaddon.utils.Category
-import com.barefootbird.birdaddon.utils.state.Timers
-import com.barefootbird.birdaddon.utils.state.BossLifecycle
+import com.barefootbird.birdaddon.core.Category
+import com.barefootbird.birdaddon.state.Timers
+import com.barefootbird.birdaddon.state.BossLifecycle
 import com.odtheking.odin.clickgui.settings.impl.BooleanSetting
 import com.odtheking.odin.clickgui.settings.impl.NumberSetting
-import com.odtheking.odin.events.core.on
-import com.odtheking.odin.features.Module
+import com.barefootbird.birdaddon.core.events.on
+import com.barefootbird.birdaddon.core.Module
 import com.odtheking.odin.utils.skyblock.dungeon.DungeonUtils
 import com.odtheking.odin.clickgui.settings.impl.StringSetting
-import com.odtheking.odin.events.MessageEvent.Chat
-import com.odtheking.odin.events.TickEvent
-import com.odtheking.odin.events.LevelEvent
-import com.odtheking.odin.events.core.onReceive
+import com.barefootbird.birdaddon.core.events.MessageEvent.Chat
+import com.barefootbird.birdaddon.core.events.TickEvent
+import com.barefootbird.birdaddon.core.events.LevelEvent
+import com.barefootbird.birdaddon.core.events.onReceive
 import com.odtheking.odin.utils.skyblock.dungeon.DungeonClass
 import net.minecraft.network.protocol.game.ClientboundSetSubtitleTextPacket
 import net.minecraft.network.protocol.game.ClientboundSetTitleTextPacket

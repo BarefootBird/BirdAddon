@@ -1,6 +1,6 @@
 package com.barefootbird.birdaddon.events
 
-import com.odtheking.odin.events.core.Event
+import com.barefootbird.birdaddon.core.events.Event
 
 // Class to represent M4 Events
 abstract class M4Event() : Event {

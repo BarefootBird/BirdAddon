@@ -1,12 +1,12 @@
 package com.barefootbird.birdaddon.features.impl.m4
 
-import com.barefootbird.birdaddon.utils.Category
-import com.barefootbird.birdaddon.utils.state.Mobs
-import com.barefootbird.birdaddon.utils.state.BossLifecycle
+import com.barefootbird.birdaddon.core.Category
+import com.barefootbird.birdaddon.state.Mobs
+import com.barefootbird.birdaddon.state.BossLifecycle
 import com.odtheking.odin.clickgui.settings.impl.BooleanSetting
-import com.odtheking.odin.features.Module
-import com.odtheking.odin.utils.Color
-import com.odtheking.odin.utils.Colors
+import com.barefootbird.birdaddon.core.Module
+import com.barefootbird.birdaddon.core.Color
+import com.barefootbird.birdaddon.core.Colors
 import com.odtheking.odin.utils.render.textDim
 import net.minecraft.client.gui.GuiGraphicsExtractor
 import net.minecraft.world.entity.Entity

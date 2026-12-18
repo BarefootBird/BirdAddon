@@ -1,13 +1,12 @@
 package com.barefootbird.birdaddon.features.impl.m4
 
-import com.barefootbird.birdaddon.utils.Category
-import com.odtheking.odin.features.Module
-import com.odtheking.odin.utils.toFixed
-import com.barefootbird.birdaddon.utils.state.Timers
-import com.barefootbird.birdaddon.utils.state.BossLifecycle
+import com.barefootbird.birdaddon.core.Category
+import com.barefootbird.birdaddon.core.Module
+import com.barefootbird.birdaddon.core.toFixed
+import com.barefootbird.birdaddon.state.Timers
+import com.barefootbird.birdaddon.state.BossLifecycle
 import kotlinx.coroutines.DelicateCoroutinesApi
 
-@OptIn(DelicateCoroutinesApi::class)
 object Timer: Module(
     name = "Timer",
     key = null,

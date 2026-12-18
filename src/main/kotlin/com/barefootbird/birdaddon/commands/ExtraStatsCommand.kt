@@ -1,7 +1,7 @@
 package com.barefootbird.birdaddon.commands
 
 import com.barefootbird.birdaddon.features.impl.m4.ExtraStats
-import com.barefootbird.birdaddon.utils.modMessage
+import com.barefootbird.birdaddon.core.modMessage
 import com.github.stivais.commodore.Commodore
 
 val extraStatsCommand = Commodore("bearstats") {

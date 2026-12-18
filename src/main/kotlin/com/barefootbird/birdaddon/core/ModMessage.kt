@@ -1,6 +1,6 @@
-package com.barefootbird.birdaddon.utils
+package com.barefootbird.birdaddon.core
 
-import com.odtheking.odin.OdinMod.mc
+import com.barefootbird.birdaddon.core.mc
 import net.minecraft.network.chat.Component
 import net.minecraft.network.chat.Style
 

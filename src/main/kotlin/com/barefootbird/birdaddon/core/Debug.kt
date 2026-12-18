@@ -1,4 +1,4 @@
-package com.barefootbird.birdaddon.utils
+package com.barefootbird.birdaddon.core
 
 object Debug {
     var debugMessages = false

@@ -1,4 +1,4 @@
-package com.barefootbird.birdaddon.utils
+package com.barefootbird.birdaddon.core
 
 import com.odtheking.odin.features.Category
 

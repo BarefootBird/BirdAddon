@@ -1,0 +1,37 @@
+package com.barefootbird.birdaddon.core.events
+
+import com.barefootbird.birdaddon.core.noControlCodes
+import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents
+import net.fabricmc.fabric.api.client.message.v1.ClientReceiveMessageEvents
+import net.fabricmc.fabric.api.client.networking.v1.ClientPlayConnectionEvents
+import net.fabricmc.fabric.api.client.rendering.v1.level.LevelRenderEvents
+
+/** Turns Fabric API callbacks into bus events. Packet, server tick and block events come from mixins. */
+object EventHooks {
+    fun init() {
+        ClientPlayConnectionEvents.JOIN.register { _, _, _ -> LevelEvent.Load.postAndCatch() }
+        ClientPlayConnectionEvents.DISCONNECT.register { _, _ -> LevelEvent.Unload.postAndCatch() }
+
+        ClientTickEvents.END_LEVEL_TICK.register { level -> TickEvent.End(level).postAndCatch() }
+
+        LevelRenderEvents.COLLECT_SUBMITS.register { context -> RenderExtractEvent(context).postAndCatch() }
+
+        ClientReceiveMessageEvents.ALLOW_GAME.register { message, overlay ->
+            val text = message.string.noControlCodes
+            if (overlay) !MessageEvent.Overlay(text, message).postAndCatch()
+            else !MessageEvent.Chat(text, message).postAndCatch()
+        }
+    }
+}
+
+object ServerTick {
+    @Volatile
+    var now = 0L
+        private set
+
+    @JvmStatic
+    fun tick() {
+        now++
+        TickEvent.Server.postAndCatch()
+    }
+}

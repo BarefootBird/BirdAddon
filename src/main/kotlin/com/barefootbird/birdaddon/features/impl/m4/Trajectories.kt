@@ -1,15 +1,15 @@
 package com.barefootbird.birdaddon.features.impl.m4
 
-import com.barefootbird.birdaddon.utils.Category
-import com.barefootbird.birdaddon.utils.state.Mobs
+import com.barefootbird.birdaddon.core.Category
+import com.barefootbird.birdaddon.state.Mobs
 import com.odtheking.odin.clickgui.settings.impl.BooleanSetting
 import com.odtheking.odin.clickgui.settings.impl.SelectorSetting
-import com.odtheking.odin.events.RenderExtractEvent
-import com.odtheking.odin.events.TickEvent
-import com.odtheking.odin.events.core.on
-import com.odtheking.odin.features.Module
-import com.odtheking.odin.utils.render.BoxStyle
-import com.odtheking.odin.utils.render.drawStyledBox
+import com.barefootbird.birdaddon.core.events.RenderExtractEvent
+import com.barefootbird.birdaddon.core.events.TickEvent
+import com.barefootbird.birdaddon.core.events.on
+import com.barefootbird.birdaddon.core.Module
+import com.barefootbird.birdaddon.core.render.BoxStyle
+import com.barefootbird.birdaddon.core.render.drawStyledBox
 import net.minecraft.core.BlockPos
 import net.minecraft.world.entity.animal.chicken.Chicken
 import net.minecraft.world.entity.animal.cow.Cow

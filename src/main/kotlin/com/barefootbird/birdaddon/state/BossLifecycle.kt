@@ -1,12 +1,12 @@
-package com.barefootbird.birdaddon.utils.state
+package com.barefootbird.birdaddon.state
 
 import com.barefootbird.birdaddon.events.M4Event
-import com.barefootbird.birdaddon.utils.Debug
-import com.barefootbird.birdaddon.utils.state.Timers.bearTimer
-import com.barefootbird.birdaddon.utils.state.Timers.timer
-import com.odtheking.odin.events.LevelEvent
-import com.odtheking.odin.events.MessageEvent
-import com.odtheking.odin.events.core.on
+import com.barefootbird.birdaddon.core.Debug
+import com.barefootbird.birdaddon.state.Timers.bearTimer
+import com.barefootbird.birdaddon.state.Timers.timer
+import com.barefootbird.birdaddon.core.events.LevelEvent
+import com.barefootbird.birdaddon.core.events.MessageEvent
+import com.barefootbird.birdaddon.core.events.on
 import com.odtheking.odin.utils.skyblock.dungeon.DungeonUtils
 
 object BossLifecycle {

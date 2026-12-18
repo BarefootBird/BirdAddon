@@ -1,28 +1,28 @@
 package com.barefootbird.birdaddon.features.impl.m4
 
-import com.barefootbird.birdaddon.utils.Category
-import com.barefootbird.birdaddon.utils.state.Mobs
-import com.odtheking.odin.OdinMod
+import com.barefootbird.birdaddon.core.Category
+import com.barefootbird.birdaddon.state.Mobs
+import com.barefootbird.birdaddon.core.mc
 import com.odtheking.odin.clickgui.settings.impl.BooleanSetting
 import com.odtheking.odin.clickgui.settings.impl.ColorSetting
 import com.odtheking.odin.clickgui.settings.impl.SelectorSetting
-import com.odtheking.odin.events.RenderExtractEvent
-import com.odtheking.odin.events.TickEvent
-import com.odtheking.odin.events.core.on
-import com.odtheking.odin.features.Module
-import com.odtheking.odin.utils.Colors
-import com.odtheking.odin.utils.render.drawStyledBox
-import com.odtheking.odin.utils.renderBoundingBox
+import com.barefootbird.birdaddon.core.events.RenderExtractEvent
+import com.barefootbird.birdaddon.core.events.TickEvent
+import com.barefootbird.birdaddon.core.events.on
+import com.barefootbird.birdaddon.core.Module
+import com.barefootbird.birdaddon.core.Colors
+import com.barefootbird.birdaddon.core.render.drawStyledBox
+import com.barefootbird.birdaddon.core.renderBoundingBox
 import com.odtheking.odin.utils.skyblock.dungeon.DungeonUtils
-import com.barefootbird.birdaddon.utils.state.Mobs.thorn
-import com.barefootbird.birdaddon.utils.state.Mobs.bear
-import com.barefootbird.birdaddon.utils.state.BossLifecycle
+import com.barefootbird.birdaddon.state.Mobs.thorn
+import com.barefootbird.birdaddon.state.Mobs.bear
+import com.barefootbird.birdaddon.state.BossLifecycle
 import com.odtheking.odin.clickgui.settings.RenderableSetting.Companion.withDependency
 import com.odtheking.odin.clickgui.settings.impl.NumberSetting
-import com.odtheking.odin.events.core.onReceive
-import com.odtheking.odin.utils.Color
-import com.odtheking.odin.utils.render.BoxStyle
-import com.odtheking.odin.utils.render.drawLine
+import com.barefootbird.birdaddon.core.events.onReceive
+import com.barefootbird.birdaddon.core.Color
+import com.barefootbird.birdaddon.core.render.BoxStyle
+import com.barefootbird.birdaddon.core.render.drawLine
 import com.odtheking.odin.utils.skyblock.dungeon.DungeonClass
 import net.minecraft.network.protocol.game.ClientboundHurtAnimationPacket
 import net.minecraft.world.entity.Entity
@@ -298,7 +298,7 @@ object Highlight: Module(
 
         onReceive<ClientboundHurtAnimationPacket> {
             if (!BossLifecycle.inBoss()) return@onReceive
-            val entity = OdinMod.mc.level!!.getEntity(this.id)
+            val entity = mc.level!!.getEntity(this.id)
             if (entity is Ghast) {
                 damaged = dmgFlashDuration
             }

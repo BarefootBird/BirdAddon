@@ -1,9 +1,9 @@
-package com.barefootbird.birdaddon.utils.state
+package com.barefootbird.birdaddon.state
 
-import com.odtheking.odin.events.LevelEvent
-import com.odtheking.odin.events.TickEvent
-import com.odtheking.odin.events.core.on
-import com.odtheking.odin.events.core.onReceive
+import com.barefootbird.birdaddon.core.events.LevelEvent
+import com.barefootbird.birdaddon.core.events.TickEvent
+import com.barefootbird.birdaddon.core.events.on
+import com.barefootbird.birdaddon.core.events.onReceive
 import net.minecraft.core.particles.DustParticleOptions
 import net.minecraft.core.particles.ParticleOptions
 import net.minecraft.network.protocol.game.ClientboundLevelParticlesPacket

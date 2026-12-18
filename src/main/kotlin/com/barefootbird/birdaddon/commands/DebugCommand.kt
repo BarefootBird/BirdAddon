@@ -1,7 +1,7 @@
 package com.barefootbird.birdaddon.commands
 
-import com.barefootbird.birdaddon.utils.Debug
-import com.barefootbird.birdaddon.utils.modMessage
+import com.barefootbird.birdaddon.core.Debug
+import com.barefootbird.birdaddon.core.modMessage
 import com.github.stivais.commodore.Commodore
 
 val debugCommand = Commodore("debugbird") {

@@ -1,12 +1,12 @@
 package com.barefootbird.birdaddon.events
 
-import com.barefootbird.birdaddon.utils.state.BearTracker
-import com.barefootbird.birdaddon.utils.state.BossLifecycle
-import com.odtheking.odin.events.MessageEvent.Chat
-import com.odtheking.odin.events.LevelEvent
-import com.odtheking.odin.events.core.on
-import com.odtheking.odin.events.core.onReceive
-import com.odtheking.odin.utils.noControlCodes
+import com.barefootbird.birdaddon.state.BearTracker
+import com.barefootbird.birdaddon.state.BossLifecycle
+import com.barefootbird.birdaddon.core.events.MessageEvent.Chat
+import com.barefootbird.birdaddon.core.events.LevelEvent
+import com.barefootbird.birdaddon.core.events.on
+import com.barefootbird.birdaddon.core.events.onReceive
+import com.barefootbird.birdaddon.core.noControlCodes
 import net.minecraft.network.protocol.game.ClientboundSetSubtitleTextPacket
 
 object EventDispatcher {

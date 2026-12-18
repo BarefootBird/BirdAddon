@@ -12,7 +12,9 @@ import com.barefootbird.birdaddon.features.impl.m4.Titles
 import com.odtheking.odin.clickgui.ClickGUI
 import com.odtheking.odin.clickgui.ui.Panel
 import com.odtheking.odin.config.ModuleConfig
-import com.odtheking.odin.events.core.EventBus
+import com.barefootbird.birdaddon.core.Scheduler
+import com.barefootbird.birdaddon.core.events.EventBus
+import com.barefootbird.birdaddon.core.events.EventHooks
 import com.odtheking.odin.features.ModuleManager
 import com.odtheking.odin.features.impl.render.ClickGUIModule
 import com.barefootbird.birdaddon.features.impl.m4.Highlight
@@ -27,15 +29,15 @@ import com.barefootbird.birdaddon.features.impl.m4.Tac
 import com.barefootbird.birdaddon.features.impl.m4.ThornStunTimer
 import com.barefootbird.birdaddon.features.impl.m4.Trajectories
 import com.barefootbird.birdaddon.features.impl.m4.Waypoints
-import com.barefootbird.birdaddon.utils.state.BowTracker
-import com.barefootbird.birdaddon.utils.Category
-import com.barefootbird.birdaddon.utils.Islands
-import com.barefootbird.birdaddon.utils.state.BearTracker
-import com.barefootbird.birdaddon.utils.state.BossLifecycle
-import com.barefootbird.birdaddon.utils.state.Mobs
-import com.barefootbird.birdaddon.utils.state.Timers
-import com.barefootbird.birdaddon.utils.state.KillTracker
-import com.barefootbird.birdaddon.utils.state.ParticleTrails
+import com.barefootbird.birdaddon.state.BowTracker
+import com.barefootbird.birdaddon.core.Category
+import com.barefootbird.birdaddon.state.Islands
+import com.barefootbird.birdaddon.state.BearTracker
+import com.barefootbird.birdaddon.state.BossLifecycle
+import com.barefootbird.birdaddon.state.Mobs
+import com.barefootbird.birdaddon.state.Timers
+import com.barefootbird.birdaddon.state.KillTracker
+import com.barefootbird.birdaddon.state.ParticleTrails
 import net.fabricmc.api.ClientModInitializer
 import net.fabricmc.fabric.api.client.command.v2.ClientCommandRegistrationCallback
 import org.apache.logging.log4j.LogManager
@@ -58,8 +60,10 @@ object BirdAddon : ClientModInitializer {
             arrayOf(waypointCommand, extraStatsCommand, debugCommand, mainCommand).forEach { commodore -> commodore.register(dispatcher) }
         }
 
+        EventHooks.init()
+
         // Register objects to event bus by adding to the list
-        listOf(this, Timers, Mobs, Islands, EventDispatcher, ParticleTrails, BowTracker, KillTracker, BearTracker,
+        listOf(this, Scheduler, Timers, Mobs, Islands, EventDispatcher, ParticleTrails, BowTracker, KillTracker, BearTracker,
             BossLifecycle).forEach { EventBus.subscribe(it) }
 
         // Register modules by adding to the list

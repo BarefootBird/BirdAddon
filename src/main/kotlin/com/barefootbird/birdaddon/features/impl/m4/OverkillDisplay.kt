@@ -1,12 +1,12 @@
 package com.barefootbird.birdaddon.features.impl.m4
 
-import com.barefootbird.birdaddon.utils.Category
-import com.barefootbird.birdaddon.utils.state.Mobs
-import com.barefootbird.birdaddon.utils.state.KillTracker
-import com.barefootbird.birdaddon.utils.state.BossLifecycle
+import com.barefootbird.birdaddon.core.Category
+import com.barefootbird.birdaddon.state.Mobs
+import com.barefootbird.birdaddon.state.KillTracker
+import com.barefootbird.birdaddon.state.BossLifecycle
 import com.odtheking.odin.clickgui.settings.impl.BooleanSetting
-import com.odtheking.odin.features.Module
-import com.odtheking.odin.utils.Colors
+import com.barefootbird.birdaddon.core.Module
+import com.barefootbird.birdaddon.core.Colors
 import com.odtheking.odin.utils.render.textDim
 import net.minecraft.client.gui.GuiGraphicsExtractor
 
@@ -38,7 +38,7 @@ object OverkillDisplay : Module(
     private data class Counter(
         val prefix: String,
         val compactPrefix: String,
-        val color: com.odtheking.odin.utils.Color,
+        val color: com.barefootbird.birdaddon.core.Color,
         val amount: Int
     )
 

@@ -1,10 +1,10 @@
-package com.barefootbird.birdaddon.utils.state
+package com.barefootbird.birdaddon.state
 
 import com.barefootbird.birdaddon.events.M4Event
-import com.odtheking.odin.OdinMod.mc
-import com.odtheking.odin.events.LevelEvent
-import com.odtheking.odin.events.TickEvent
-import com.odtheking.odin.events.core.on
+import com.barefootbird.birdaddon.core.mc
+import com.barefootbird.birdaddon.core.events.LevelEvent
+import com.barefootbird.birdaddon.core.events.TickEvent
+import com.barefootbird.birdaddon.core.events.on
 import net.minecraft.client.player.AbstractClientPlayer
 import net.minecraft.world.InteractionHand
 

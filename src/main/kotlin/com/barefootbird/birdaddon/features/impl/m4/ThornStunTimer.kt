@@ -1,22 +1,22 @@
 package com.barefootbird.birdaddon.features.impl.m4
 
-import com.barefootbird.birdaddon.utils.Category
-import com.barefootbird.birdaddon.utils.state.Mobs
-import com.barefootbird.birdaddon.utils.state.BossLifecycle
-import com.odtheking.odin.OdinMod
+import com.barefootbird.birdaddon.core.Category
+import com.barefootbird.birdaddon.state.Mobs
+import com.barefootbird.birdaddon.state.BossLifecycle
+import com.barefootbird.birdaddon.core.mc
 import com.odtheking.odin.clickgui.settings.impl.BooleanSetting
 import com.odtheking.odin.clickgui.settings.impl.NumberSetting
 import com.odtheking.odin.clickgui.settings.impl.StringSetting
-import com.odtheking.odin.events.LevelEvent
-import com.odtheking.odin.events.RenderExtractEvent
-import com.odtheking.odin.events.TickEvent
-import com.odtheking.odin.events.core.on
-import com.odtheking.odin.events.core.onReceive
-import com.odtheking.odin.features.Module
-import com.odtheking.odin.utils.render.drawText
+import com.barefootbird.birdaddon.core.events.LevelEvent
+import com.barefootbird.birdaddon.core.events.RenderExtractEvent
+import com.barefootbird.birdaddon.core.events.TickEvent
+import com.barefootbird.birdaddon.core.events.on
+import com.barefootbird.birdaddon.core.events.onReceive
+import com.barefootbird.birdaddon.core.Module
+import com.barefootbird.birdaddon.core.render.drawText
 import com.odtheking.odin.utils.skyblock.dungeon.DungeonClass
 import com.odtheking.odin.utils.skyblock.dungeon.DungeonUtils
-import com.odtheking.odin.utils.toFixed
+import com.barefootbird.birdaddon.core.toFixed
 import net.minecraft.network.protocol.game.ClientboundHurtAnimationPacket
 import net.minecraft.world.entity.monster.Ghast
 import net.minecraft.world.phys.Vec3
@@ -77,7 +77,7 @@ object ThornStunTimer: Module(
     init {
         onReceive<ClientboundHurtAnimationPacket> {
             if (!BossLifecycle.inBoss()) return@onReceive
-            val entity = OdinMod.mc.level!!.getEntity(this.id)
+            val entity = mc.level!!.getEntity(this.id)
             if (entity is Ghast) {
                 timer = 82
             }

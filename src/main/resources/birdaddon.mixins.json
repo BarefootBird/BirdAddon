@@ -18,6 +18,9 @@
     "EntityRendererMixin",
     "MixinAbstractSoundInstance",
     "ParticleEngineMixin",
-    "ModuleOverwriteMixin"
+    "ModuleOverwriteMixin",
+    "ConnectionMixin",
+    "ClientPacketListenerMixin",
+    "LevelChunkMixin"
   ]
 }

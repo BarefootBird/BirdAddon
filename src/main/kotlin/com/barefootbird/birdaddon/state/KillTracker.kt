@@ -1,12 +1,12 @@
-package com.barefootbird.birdaddon.utils.state
+package com.barefootbird.birdaddon.state
 
 import com.barefootbird.birdaddon.events.EventDispatcher
 import com.barefootbird.birdaddon.events.M4Event
-import com.odtheking.odin.OdinMod.mc
-import com.odtheking.odin.events.BlockUpdateEvent
-import com.odtheking.odin.events.LevelEvent
-import com.odtheking.odin.events.core.on
-import com.odtheking.odin.events.core.onReceive
+import com.barefootbird.birdaddon.core.mc
+import com.barefootbird.birdaddon.core.events.BlockUpdateEvent
+import com.barefootbird.birdaddon.core.events.LevelEvent
+import com.barefootbird.birdaddon.core.events.on
+import com.barefootbird.birdaddon.core.events.onReceive
 import com.odtheking.odin.utils.skyblock.dungeon.DungeonUtils
 import net.minecraft.core.BlockPos
 import net.minecraft.network.protocol.game.ClientboundEntityEventPacket
