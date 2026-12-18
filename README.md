@@ -7,7 +7,7 @@ A general-purpose M4 mod aimed at helping players get faster runs!
 
 - Requires [Fabric API](https://modrinth.com/mod/fabric-api) and [Fabric Language Kotlin](https://modrinth.com/mod/fabric-language-kotlin)
 - The compatible Minecraft version can be found on the release page
-- Use `/birdaddon` to open the config
+- Use `/birdaddon` or `/bird` to open the config
 
 Bird Addon no longer needs Odin. It works with or without Odin installed
 
