@@ -2,7 +2,8 @@ package com.barefootbird.birdaddon.features.impl.m4
 
 import com.barefootbird.birdaddon.core.settings.BooleanSetting
 import com.barefootbird.birdaddon.core.events.RenderExtractEvent
-import com.barefootbird.birdaddon.core.events.TickEvent
+import com.barefootbird.birdaddon.core.Debug
+import com.barefootbird.birdaddon.core.events.EntityEvent
 import com.barefootbird.birdaddon.core.events.LevelEvent
 import com.barefootbird.birdaddon.core.events.on
 import com.barefootbird.birdaddon.core.Module
@@ -69,6 +70,14 @@ object Decoy: Module(
 
     val npcs: MutableSet<Entity> = mutableSetOf()
 
+    private val npcNames = setOf("Lost Adventurer", "Crypt Souleater", "Crypt Dreadlord", "Diamond Guy") // Diamond Guy = Angry Archaeologist
+
+    private fun isNpc(entity: Entity) = when (entity) {
+        is Zombie, is Skeleton, is WitherSkeleton -> true
+        is Player -> entity.gameProfile.name in npcNames
+        else -> false
+    }
+
     private fun addNpc(entity: Entity) {
         npcs.add(entity)
 
@@ -88,24 +97,14 @@ object Decoy: Module(
 
     init {
 
-        on<TickEvent.Server> {
-            if (!BossLifecycle.inBoss()) return@on
-
-            runCatching {
-                val allEntities = mc.level?.getEntities(null, searchBox)?.toList() ?: emptyList()
-                allEntities.forEach { entity ->
-                    if (entity is Zombie) addNpc(entity)
-                    if (entity is Skeleton) addNpc(entity)
-                    if (entity is WitherSkeleton) addNpc(entity)
-                    if (entity is Player) {
-                        if (entity.gameProfile.name == "Lost Adventurer") addNpc(entity)
-                        if (entity.gameProfile.name == "Crypt Souleater") addNpc(entity)
-                        if (entity.gameProfile.name == "Crypt Dreadlord") addNpc(entity)
-                        if (entity.gameProfile.name == "Diamond Guy") addNpc(entity) // Angry Archaeologist
-                    }
-                }
-            }
+        on<EntityEvent.Load> {
+            if (!Dungeon.isFloor(4) && !Debug.disableBossChecks) return@on
+            if (isNpc(entity) && entity.boundingBox.intersects(searchBox)) addNpc(entity)
         }
+
+        on<EntityEvent.Unload> { npcs.remove(entity) }
+
+        on<EntityEvent.Resync> { npcs.clear() }
 
         on<RenderExtractEvent> {
             if (!BossLifecycle.inBoss()) return@on

@@ -1,5 +1,6 @@
 package com.barefootbird.birdaddon.core.events
 
+import net.minecraft.world.entity.Entity
 import net.fabricmc.fabric.api.client.rendering.v1.level.LevelRenderContext
 import net.minecraft.client.multiplayer.ClientLevel
 import net.minecraft.core.BlockPos
@@ -30,6 +31,18 @@ open class MessageEvent(val message: String, val component: Component) : Cancell
 abstract class PacketEvent(val packet: Packet<*>) : CancellableEvent() {
     class Receive(packet: Packet<*>) : PacketEvent(packet)
     class Send(packet: Packet<*>) : PacketEvent(packet)
+}
+
+/** An entity added to or removed from the client world. Posted on the game thread. */
+interface EntityEvent : Event {
+    class Load(val entity: Entity) : EntityEvent
+    class Unload(val entity: Entity) : EntityEvent
+
+    /**
+     * [com.barefootbird.birdaddon.core.M4Gate] just opened, so Load and Unload may have been missed while it was
+     * closed. Forget tracked entities: a [Load] follows for every entity in the world.
+     */
+    object Resync : EntityEvent
 }
 
 class BlockUpdateEvent(val pos: BlockPos, val old: BlockState, val updated: BlockState) : Event

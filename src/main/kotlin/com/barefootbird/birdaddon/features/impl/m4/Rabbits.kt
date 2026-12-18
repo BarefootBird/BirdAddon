@@ -136,7 +136,8 @@ object Rabbits: Module(
     private var rabbitCounts = listOf(0, 0, 0, 0, 0, 0, 0, 0)
 
     init {
-        on<TickEvent.Server> {
+        // Rabbit positions are applied on the game thread.
+        on<TickEvent.End> {
             val newRabbitCounts = mutableListOf<Int>()
 
             hutches.forEach { hutch ->

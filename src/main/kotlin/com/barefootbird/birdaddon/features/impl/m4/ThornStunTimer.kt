@@ -63,7 +63,7 @@ object ThornStunTimer: Module(
     }
     private var timer = 230
     private var firstTimer = 230
-    private var secondTimer = -1
+    @Volatile private var secondTimer = -1
     private var secondTimerStarted = false
 
     private val firstStunPos = Vec3(1.5, 86.0, 28.5)
@@ -98,17 +98,21 @@ object ThornStunTimer: Module(
             }
             if (secondTimer > -1) {
                 secondTimer--
-            } else {
-                val thorn = Mobs.thorn ?: return@on
-                val angle = atan2(thorn.x - 5.5, thorn.z - 5.5)
-                /*
-                thorn starts with angle of 0, moves towards negative angles before first stun.
-                the timer is based on when thorn moves past 0 in to the positive direction
-                */
-                if (angle > 0 && !secondTimerStarted) {
-                    secondTimer = 28 + secondTimerVariable
-                    secondTimerStarted = true
-                }
+            }
+        }
+
+        // Thorn's position is applied on the game thread, so watch it there.
+        on<TickEvent.End> {
+            if (!BossLifecycle.inBoss() || secondTimerStarted || secondTimer > -1) return@on
+            val thorn = Mobs.thorn ?: return@on
+            val angle = atan2(thorn.x - 5.5, thorn.z - 5.5)
+            /*
+            thorn starts with angle of 0, moves towards negative angles before first stun.
+            the timer is based on when thorn moves past 0 in to the positive direction
+            */
+            if (angle > 0) {
+                secondTimer = 28 + secondTimerVariable
+                secondTimerStarted = true
             }
         }
 

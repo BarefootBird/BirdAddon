@@ -1,6 +1,7 @@
 package com.barefootbird.birdaddon.core.events
 
 import com.barefootbird.birdaddon.core.noControlCodes
+import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientEntityEvents
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents
 import net.fabricmc.fabric.api.client.message.v1.ClientReceiveMessageEvents
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayConnectionEvents
@@ -11,6 +12,13 @@ object EventHooks {
     fun init() {
         ClientPlayConnectionEvents.JOIN.register { _, _, _ -> LevelEvent.Load.postAndCatch() }
         ClientPlayConnectionEvents.DISCONNECT.register { _, _ -> LevelEvent.Unload.postAndCatch() }
+
+        ClientEntityEvents.ENTITY_LOAD.register { entity, _ ->
+            if (EventBus.hasListeners(EntityEvent.Load::class.java)) EntityEvent.Load(entity).postAndCatch()
+        }
+        ClientEntityEvents.ENTITY_UNLOAD.register { entity, _ ->
+            if (EventBus.hasListeners(EntityEvent.Unload::class.java)) EntityEvent.Unload(entity).postAndCatch()
+        }
 
         ClientTickEvents.END_LEVEL_TICK.register { level -> TickEvent.End(level).postAndCatch() }
 

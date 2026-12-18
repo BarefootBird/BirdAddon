@@ -71,7 +71,8 @@ object BearTracker {
             spawnTimes.clear()
         }
 
-        on<TickEvent.Server> {
+        // Follows Thorn's position, which is applied on the game thread.
+        on<TickEvent.End> {
             updateBearSpawnSpot()
         }
     }

@@ -1,8 +1,9 @@
 package com.barefootbird.birdaddon.state
 
 import com.barefootbird.birdaddon.features.impl.m4.Highlight
-import com.barefootbird.birdaddon.core.mc
-import com.barefootbird.birdaddon.core.events.TickEvent
+import com.barefootbird.birdaddon.core.Debug
+import com.barefootbird.birdaddon.core.events.EntityEvent
+import com.barefootbird.birdaddon.core.events.onReceive
 import com.barefootbird.birdaddon.core.events.LevelEvent
 import com.barefootbird.birdaddon.core.events.on
 import com.barefootbird.birdaddon.core.Colors
@@ -17,7 +18,8 @@ import net.minecraft.world.entity.decoration.ArmorStand
 import net.minecraft.world.entity.monster.Ghast
 import net.minecraft.world.entity.player.Player
 import net.minecraft.world.phys.AABB
-import kotlin.jvm.java
+import net.minecraft.network.protocol.game.ClientboundSetEntityDataPacket
+import java.util.concurrent.ConcurrentHashMap
 
 object Mobs {
 
@@ -60,63 +62,91 @@ object Mobs {
         }
     }
 
-    private var animals: Map<Class<out Entity>, Set<Entity>> = emptyMap()
-
-    fun animalsOf(type: Class<out Entity>): Set<Entity> = animals[type].orEmpty()
-
-    private var _bows = emptySet<ArmorStand>()
-    private var _thorn: Ghast? = null
-    private var _bear: Player? = null
-    val bows get() = _bows
-    val thorn: Ghast? get() = _thorn
-    val bear: Player? get() = _bear
-
     private val searchBox = AABB(-36.0, 68.0, -36.0, 47.0, 110.0, 47.0) // m4 arena size
 
-    init {
+    // Everything below is changed on the game thread, under `lock`, as entities are added and removed.
+    // Reads can come from other threads too, so they take the lock and get immutable snapshots.
+    private val lock = Any()
+    private val tracked = HashMap<Class<out Entity>, LinkedHashSet<Entity>>()
+    private val armorStands = LinkedHashSet<ArmorStand>()
+    private var thornEntity: Ghast? = null
+    private var bearEntity: Player? = null
 
-        on<LevelEvent.Load> {
-            animals = emptyMap()
-            _bows = emptySet()
-            _thorn = null
-            _bear = null
+    /** Ids of tracked entities, so their data updates (death, name, invisibility) can mark the snapshots stale. */
+    private val trackedIds: MutableSet<Int> = ConcurrentHashMap.newKeySet()
+    @Volatile private var dirty = true
+
+    private var animalsView: Map<Class<out Entity>, Set<Entity>> = emptyMap()
+    private var bowsView: Set<ArmorStand> = emptySet()
+
+    /** Alive animals of this type in the arena. Invisible bats aren't counted. */
+    fun animalsOf(type: Class<out Entity>): Set<Entity> = synchronized(lock) { refresh(); animalsView[type].orEmpty() }
+
+    val bows: Set<ArmorStand> get() = synchronized(lock) { refresh(); bowsView }
+    val thorn: Ghast? get() = thornEntity?.takeIf { it.isAlive }
+    val bear: Player? get() = bearEntity?.takeIf { it.isAlive }
+
+    /** Rebuilds the snapshots if anything changed. Called with `lock` held. */
+    private fun refresh() {
+        if (!dirty) return
+        dirty = false
+        animalsView = tracked.mapValues { (type, entities) ->
+            entities.filter { it.isAlive && !(type == Bat::class.java && it.isInvisible) }.toSet()
+        }
+        bowsView = armorStands.filter { it.isAlive && it.name.string == "Spirit Bow" }.toSet()
+    }
+
+    private fun add(entity: Entity) {
+        if (!entity.boundingBox.intersects(searchBox)) return
+        synchronized(lock) {
+            when (entity) {
+                is ArmorStand -> armorStands.add(entity)
+                is Ghast -> thornEntity = entity
+                is Player -> if (entity.gameProfile.name == "Spirit Bear") bearEntity = entity else return
+                else -> {
+                    val type = animalTypes.firstOrNull { it.isInstance(entity) } ?: return
+                    tracked.getOrPut(type) { LinkedHashSet() }.add(entity)
+                }
+            }
+            trackedIds.add(entity.id)
+            dirty = true
+        }
+    }
+
+    private fun remove(entity: Entity) {
+        if (!trackedIds.remove(entity.id)) return
+        synchronized(lock) {
+            tracked.values.forEach { it.remove(entity) }
+            armorStands.remove(entity)
+            if (thornEntity === entity) thornEntity = null
+            if (bearEntity === entity) bearEntity = null
+            dirty = true
+        }
+    }
+
+    private fun clear() = synchronized(lock) {
+        tracked.clear()
+        armorStands.clear()
+        thornEntity = null
+        bearEntity = null
+        trackedIds.clear()
+        dirty = true
+    }
+
+    init {
+        on<LevelEvent.Load> { clear() }
+        on<EntityEvent.Resync> { clear() }
+
+        on<EntityEvent.Load> {
+            // The gate is also open on the practice islands; only track the real arena.
+            if (Dungeon.isFloor(4) || Debug.disableBossChecks) add(entity)
         }
 
-        on<TickEvent.Server> {
-            if (!Dungeon.isFloor(4) || !Dungeon.inBoss) return@on
+        on<EntityEvent.Unload> { remove(entity) }
 
-            runCatching {
-
-                val animalsNew = animalTypes.associateWith { mutableSetOf<Entity>() }
-
-                val bowsNew = mutableSetOf<ArmorStand>()
-                var thornNew: Ghast? = null
-                var bearNew: Player? = null
-
-                val allEntities = mc.level
-                    ?.getEntities(null, searchBox)
-                    ?: return@runCatching
-
-                allEntities.forEach { entity ->
-                    if (!entity.isAlive) return@forEach
-
-                    when (entity) {
-                        is ArmorStand -> if (entity.name.string == "Spirit Bow") bowsNew.add(entity)
-                        is Ghast -> thornNew = entity
-                        is Player -> if (entity.gameProfile.name.equals("Spirit Bear")) bearNew = entity
-                    }
-
-                    val type = animalTypes.firstOrNull { it.isInstance(entity) } ?: return@forEach
-                    if (entity is Bat && entity.isInvisible) return@forEach
-
-                    animalsNew.getValue(type).add(entity)
-                }
-
-                animals = animalsNew.mapValues { (_, entities) -> entities.toSet() }
-                _bows = bowsNew
-                _thorn = thornNew
-                _bear = bearNew
-            }
+        // Deaths, names and invisibility arrive as entity data after the entity is added.
+        onReceive<ClientboundSetEntityDataPacket> {
+            if (id() in trackedIds) dirty = true
         }
     }
 }
