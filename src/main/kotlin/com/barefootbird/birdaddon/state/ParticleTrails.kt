@@ -21,14 +21,14 @@ object ParticleTrails {
         var prediction: Boolean = false
     )
 
-    var predictionsRemaining = -1
+    @Volatile var predictionsRemaining = -1
     var particleAddedThisTick = false
 
-    private val target = Vec3(5.5, 69.0, 5.5)
+    private val target = Arena.MIDDLE
     private const val EPSILON = 0.0001
     private const val EPSILON_SQ = EPSILON * EPSILON
 
-    // Particles trails have a linear portion where the particles head towards (5.5, 69.0, 5.5)
+    // Particles trails have a linear portion where the particles head towards the middle of the arena
     // This function checks if 2 particles are within a certain tolerance (epsilon) of that line
     private fun isLinearToMid(a: Vec3, b: Vec3): Boolean {
         val line = b.subtract(a)
@@ -43,7 +43,7 @@ object ParticleTrails {
 
     val particles = mutableListOf<TimedParticle>()
 
-    var spawnPrediction = Vec3(0.0, 0.0, 0.0)
+    @Volatile var spawnPrediction = Vec3(0.0, 0.0, 0.0)
 
     /*
     * if there are missing particles between p1 and p2 that didn't spawn due to
@@ -102,7 +102,7 @@ object ParticleTrails {
         // Start projecting from the lower particle to create a sequence of predicted particles
         val predictions = generateSequence(lower.add(step)) { it.add(step) }
             .takeWhile { it.y > particleLowerBound }
-            .map { TimedParticle(it, Timers.timer) }
+            .map { TimedParticle(it, Boss.ticks) }
             .toList()
 
         if (predictions.isEmpty()) {
@@ -135,7 +135,7 @@ object ParticleTrails {
                 col.z == bearDustColorComponent
     }
 
-    var predictions = emptyList<TimedParticle>()
+    @Volatile var predictions = emptyList<TimedParticle>()
 
     val candidatePairs = mutableListOf<Pair<TimedParticle, TimedParticle>>()
 
@@ -148,15 +148,15 @@ object ParticleTrails {
         }
 
         on<TickEvent.Server> {
-            if (!BossLifecycle.inBoss()) return@on
-            val cutoff = Timers.timer - 8
+            if (!Boss.inBoss()) return@on
+            val cutoff = Boss.ticks - 8
 
             particles.removeIf { it.createdTick < cutoff }
             candidatePairs.removeIf { it.first.createdTick < cutoff || it.second.createdTick < cutoff }
 
             if (BearTracker.spawnTimes.isNotEmpty()) {
                 // Reset the counters a few ticks after the bear spawns
-                if (Timers.timer >= BearTracker.spawnTimes.last() + 3 && BearTracker.spawnStartTimes.size == BearTracker.spawnTimes.size) {
+                if (Boss.ticks >= BearTracker.spawnTimes.last() + 3 && BearTracker.spawnStartTimes.size == BearTracker.spawnTimes.size) {
                     predictions = emptyList()
                     predictionsRemaining = -1
                     spawnPrediction = Vec3(0.0, 0.0, 0.0)
@@ -165,14 +165,14 @@ object ParticleTrails {
         }
 
         onReceive<ClientboundLevelParticlesPacket> { event ->
-            if (!BossLifecycle.inBoss()) return@onReceive
+            if (!Boss.inBoss()) return@onReceive
             if (!BearTracker.spawning()) return@onReceive
             val packet = event.packet as? ClientboundLevelParticlesPacket ?: return@onReceive
             if (!isPotentialBearParticle(packet.particle)) return@onReceive
 
             val newParticle = TimedParticle(
                 Vec3(packet.x, packet.y, packet.z),
-                Timers.timer
+                Boss.ticks
             )
 
             for ((first, second) in candidatePairs) {

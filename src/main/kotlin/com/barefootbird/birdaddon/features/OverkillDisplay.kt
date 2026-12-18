@@ -1,8 +1,8 @@
-package com.barefootbird.birdaddon.features.impl.m4
+package com.barefootbird.birdaddon.features
 
+import com.barefootbird.birdaddon.state.BearTracker
+import com.barefootbird.birdaddon.state.Boss
 import com.barefootbird.birdaddon.state.Mobs
-import com.barefootbird.birdaddon.state.KillTracker
-import com.barefootbird.birdaddon.state.BossLifecycle
 import com.barefootbird.birdaddon.core.settings.BooleanSetting
 import com.barefootbird.birdaddon.core.Module
 import com.barefootbird.birdaddon.core.Colors
@@ -40,11 +40,11 @@ object OverkillDisplay : Module(
     )
 
     private val hud by HUD(name, "Displays the overkill", false, example = { drawOverkill() }) {
-        if (BossLifecycle.inBoss()) drawOverkill()
+        if (Boss.inBoss()) drawOverkill()
     }
 
     private fun GuiGraphicsExtractor.drawOverkill(): Pair<Int, Int> {
-        val counts = KillTracker.overkill
+        val counts = BearTracker.overkill
 
         val types = Mobs.animalTypes
 

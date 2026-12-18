@@ -1,6 +1,6 @@
-package com.barefootbird.birdaddon.features.impl.m4
+package com.barefootbird.birdaddon.features
 
-import com.barefootbird.birdaddon.state.BossLifecycle
+import com.barefootbird.birdaddon.state.Boss
 import com.barefootbird.birdaddon.core.settings.BooleanSetting
 import com.barefootbird.birdaddon.core.Module
 
@@ -79,7 +79,7 @@ object Sounds: Module(
 
     @JvmStatic
     fun shouldBlockSound(soundId: String): Boolean {
-        if (!enabled || !BossLifecycle.inBoss()) return false
+        if (!enabled || !Boss.inBoss()) return false
         if (muteAnimalSounds && animalSounds.contains(soundId)) return true
         if (muteThorn && ghastSounds.contains(soundId)) return true
         if (muteMiscSounds && miscSounds.contains(soundId)) return true

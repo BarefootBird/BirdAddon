@@ -1,6 +1,6 @@
-package com.barefootbird.birdaddon.features.impl.m4
+package com.barefootbird.birdaddon.features
 
-import com.barefootbird.birdaddon.state.BossLifecycle
+import com.barefootbird.birdaddon.state.Boss
 import com.barefootbird.birdaddon.core.settings.BooleanSetting
 import com.barefootbird.birdaddon.core.events.MessageEvent.Chat
 import com.barefootbird.birdaddon.core.events.on
@@ -35,7 +35,7 @@ object HideMessages: Module(
     init {
 
         on<Chat> {
-            if (!BossLifecycle.inBoss()) return@on
+            if (!Boss.inBoss()) return@on
 
             when {
                 chickenMine && chickenRegex.matches(message) -> cancel()

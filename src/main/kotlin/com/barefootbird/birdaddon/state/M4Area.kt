@@ -17,7 +17,7 @@ object M4Area {
 
     init {
         on<TickEvent.End> {
-            val inBoss = Dungeon.isFloor(4) && (Dungeon.inBoss || ThornClock.started)
+            val inBoss = Dungeon.isFloor(4) && (Dungeon.inBoss || Boss.started)
             M4Gate.open = inBoss || Islands.onCgm4 || Islands.onM4Miku || Debug.disableBossChecks
             // The gate can also be opened from the network thread, so look for the change here rather than above.
             if (M4Gate.open && !wasOpen) replayEntities()

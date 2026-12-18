@@ -1,7 +1,7 @@
 package com.barefootbird.birdaddon.mixin;
 
-import com.barefootbird.birdaddon.features.impl.m4.Highlight;
-import com.barefootbird.birdaddon.features.impl.m4.RenderOptimizer;
+import com.barefootbird.birdaddon.features.Highlight;
+import com.barefootbird.birdaddon.features.RenderOptimizer;
 import net.minecraft.client.renderer.culling.Frustum;
 import net.minecraft.client.renderer.entity.EntityRenderer;
 import net.minecraft.world.entity.Entity;

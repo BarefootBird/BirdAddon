@@ -1,9 +1,8 @@
-package com.barefootbird.birdaddon.features.impl.m4
+package com.barefootbird.birdaddon.features
 
+import com.barefootbird.birdaddon.state.Boss
 
-import com.barefootbird.birdaddon.events.M4Event
-import com.barefootbird.birdaddon.state.Timers
-import com.barefootbird.birdaddon.state.BossLifecycle
+import com.barefootbird.birdaddon.core.events.M4Event
 import com.barefootbird.birdaddon.core.settings.BooleanSetting
 import com.barefootbird.birdaddon.core.settings.NumberSetting
 import com.barefootbird.birdaddon.core.events.on
@@ -63,9 +62,9 @@ object Titles: Module(
         // Client tick, so the inventory is read on the game thread.
         on<TickEvent.End> {
             // Only after a bow pickup this run; pickupTime starts far in the past, which made this always true.
-            if (pickupTime < 0 || !BossLifecycle.inBoss()) return@on
+            if (pickupTime < 0 || !Boss.inBoss()) return@on
             // bow disintegrates after 400t so 280t means the player has 6s from the title appearing to shoot which should be plenty
-            if (Timers.timer - pickupTime <= 280) return@on
+            if (Boss.ticks - pickupTime <= 280) return@on
             if (mc.player?.inventory?.contains { !it.isEmpty && it.displayName.string.contains("Spirit Bow") } == true) {
                 setTitle(bowDisintegrateWarning)
             }
@@ -76,23 +75,23 @@ object Titles: Module(
         }
 
         onReceive<ClientboundSetSubtitleTextPacket> {
-            if (!BossLifecycle.inBoss() || !hideDefault) return@onReceive
+            if (!Boss.inBoss() || !hideDefault) return@onReceive
             it.cancel()
         }
         onReceive<ClientboundSetTitlesAnimationPacket> {
-            if (!BossLifecycle.inBoss() || !hideDefault) return@onReceive
+            if (!Boss.inBoss() || !hideDefault) return@onReceive
             it.cancel()
         }
         onReceive<ClientboundSetTitleTextPacket> {
-            if (!BossLifecycle.inBoss() || !hideDefault) return@onReceive
+            if (!Boss.inBoss() || !hideDefault) return@onReceive
             it.cancel()
         }
 
         on<Chat> {
-            if (!BossLifecycle.inBoss()) return@on
+            if (!Boss.inBoss()) return@on
 
             if (message == bowPickup) {
-                pickupTime = Timers.timer
+                pickupTime = Boss.ticks
                 if (pickupWarning != "" && Dungeon.currentClass != DungeonClass.TANK) {
                     setTitle(pickupWarning)
                 }

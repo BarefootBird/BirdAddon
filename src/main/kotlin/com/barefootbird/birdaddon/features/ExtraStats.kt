@@ -1,9 +1,8 @@
-package com.barefootbird.birdaddon.features.impl.m4
+package com.barefootbird.birdaddon.features
 
-import com.barefootbird.birdaddon.events.M4Event
+import com.barefootbird.birdaddon.state.Boss
+import com.barefootbird.birdaddon.core.events.M4Event
 import com.barefootbird.birdaddon.state.BowTracker
-import com.barefootbird.birdaddon.state.ThornClock
-import com.barefootbird.birdaddon.state.Timers
 import com.barefootbird.birdaddon.core.modMessage
 import com.barefootbird.birdaddon.state.BearTracker
 import com.barefootbird.birdaddon.core.settings.BooleanSetting
@@ -118,10 +117,8 @@ object ExtraStats: Module(
     init {
         on<M4Event.End> {
             val runId = UUID.randomUUID()
-            // Timers.timer starts a little after ThornClock's count, then both count the same server ticks.
-            // Shift the final hit onto Timers.timer so it lines up with the bear and bow times.
-            val startOffset = ThornClock.ticks - Timers.timer
-            val finalHit = ThornClock.finalHitAt.takeIf { it >= 0 }?.minus(startOffset)
+            val end = tick
+            val finalHit = Boss.finalHitAt.takeIf { hit -> hit >= 0 }
             val snapshot = M4RunSnapshot(
                 runId = runId,
                 bearSpawnStartTimes = BearTracker.spawnStartTimes.toList(),
@@ -129,7 +126,7 @@ object ExtraStats: Module(
                 bearKillTimes = BearTracker.killTimes.toList(),
                 bowReleased = BowTracker.snapshot.release,
                 bowDrawn = BowTracker.snapshot.draw,
-                timer = Timers.timer,
+                timer = end,
                 finalHit = finalHit,
             )
 
@@ -143,7 +140,7 @@ object ExtraStats: Module(
                     sendBearStatsMenu(runId)
                 }
                 if (printRunTime) {
-                    val runTime = if (printTrueTime && finalHit != null) finalHit else Timers.timer
+                    val runTime = if (printTrueTime && finalHit != null) finalHit else end
                     modMessage("Thorn Defeated in ${(runTime / 20.0).toFixed(2)}s")
                 }
                 if (printLastBearBreakdown) {
@@ -162,10 +159,10 @@ object ExtraStats: Module(
                     }s → Release +${
                         (release - draw) / 20.0
                     }s${
-                        if (finalHit == null) " → End +${(Timers.timer - release) / 20.0}"
-                        else " → Hit +${(finalHit - release) / 20.0}s → End +${(Timers.timer - finalHit) / 20.0}"
+                        if (finalHit == null) " → End +${(end - release) / 20.0}"
+                        else " → Hit +${(finalHit - release) / 20.0}s → End +${(end - finalHit) / 20.0}"
                     }s (${
-                        (Timers.timer - spawnTime) / 20.0
+                        (end - spawnTime) / 20.0
                     }s after spawn)")
                 }
             }

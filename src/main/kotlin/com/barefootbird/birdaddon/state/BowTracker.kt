@@ -1,6 +1,6 @@
 package com.barefootbird.birdaddon.state
 
-import com.barefootbird.birdaddon.events.M4Event
+import com.barefootbird.birdaddon.core.events.M4Event
 import com.barefootbird.birdaddon.core.mc
 import com.barefootbird.birdaddon.core.events.LevelEvent
 import com.barefootbird.birdaddon.core.events.onReceive
@@ -21,7 +21,7 @@ object BowTracker {
         val release: Int? = null,
     )
 
-    private var state = BowSnapshot()
+    @Volatile private var state = BowSnapshot()
 
     val snapshot: BowSnapshot
         get() = state
@@ -35,16 +35,16 @@ object BowTracker {
 
     init {
         on<M4Event.BowPickup> {
-            state = state.copy(pickup = Timers.timer)
+            state = state.copy(pickup = tick)
         }
 
         // Another player starting or stopping to use an item changes their entity flags, timed on the server
         // tick it happened. The server doesn't send our own flags back, so we're handled by the sends below.
         onReceive<ClientboundSetEntityDataPacket> {
-            if (!BossLifecycle.inBoss()) return@onReceive
+            if (!Boss.inBoss()) return@onReceive
             val flags = packedItems().firstOrNull { it.id() == flagsId }?.value() as? Byte ?: return@onReceive
             val using = (flags.toInt() and USING_ITEM) != 0
-            val tick = Timers.timer
+            val tick = Boss.ticks
             val entityId = id()
             // Check what they're holding on the game thread.
             mc.execute {
@@ -61,18 +61,18 @@ object BowTracker {
 
         // Our own draw: starting to use the bow, and letting go.
         onSend<ServerboundUseItemPacket> {
-            if (!BossLifecycle.inBoss() || drawn) return@onSend
+            if (!Boss.inBoss() || drawn) return@onSend
             val player = mc.player ?: return@onSend
             if (holdsSpiritBow(player)) {
                 drawn = true
-                state = state.copy(draw = Timers.timer)
+                state = state.copy(draw = Boss.ticks)
             }
         }
 
         onSend<ServerboundPlayerActionPacket> {
             if (!drawn || action != ServerboundPlayerActionPacket.Action.RELEASE_USE_ITEM) return@onSend
             drawn = false
-            state = state.copy(release = Timers.timer)
+            state = state.copy(release = Boss.ticks)
         }
 
         on<LevelEvent.Load> {

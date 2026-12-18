@@ -1,10 +1,10 @@
-package com.barefootbird.birdaddon.features.impl.m4
+package com.barefootbird.birdaddon.features
 
+import com.barefootbird.birdaddon.state.Boss
 import com.barefootbird.birdaddon.core.config.ModConfig
-import com.barefootbird.birdaddon.events.M4Event
+import com.barefootbird.birdaddon.core.events.M4Event
 import com.barefootbird.birdaddon.core.modMessage
 import com.barefootbird.birdaddon.state.BearTracker
-import com.barefootbird.birdaddon.state.KillTracker
 import com.google.gson.Gson
 import com.google.gson.GsonBuilder
 import com.google.gson.reflect.TypeToken
@@ -15,9 +15,7 @@ import com.barefootbird.birdaddon.core.Module
 import com.barefootbird.birdaddon.core.Colors
 import com.barefootbird.birdaddon.core.render.textDim
 import com.barefootbird.birdaddon.core.toFixed
-import com.barefootbird.birdaddon.state.Timers
 import com.barefootbird.birdaddon.state.ParticleTrails
-import com.barefootbird.birdaddon.state.BossLifecycle
 import com.barefootbird.birdaddon.core.settings.withDependency
 import com.barefootbird.birdaddon.core.settings.NumberSetting
 import com.barefootbird.birdaddon.core.settings.StringSetting
@@ -97,7 +95,7 @@ object SpiritBear: Module(
     )
 
     private fun timerText(): String {
-        if (!BossLifecycle.inBoss()) return ""
+        if (!Boss.inBoss()) return ""
 
         val text = when {
             BearTracker.spawning() -> spawningText
@@ -106,12 +104,12 @@ object SpiritBear: Module(
         }
 
         val bear = BearTracker.killTimes.size + 1
-        val kills = KillTracker.kills
-        val cap = KillTracker.maxKills
+        val kills = BearTracker.kills
+        val cap = BearTracker.maxKills
 
         val timerValue = when {
             BearTracker.spawning() -> {
-                val ticksLeft = Timers.bearTimer.toDouble()
+                val ticksLeft = BearTracker.bearTimer.toDouble()
                 if (showTicks) {
                     ticksLeft.toFixed(0).padStart(2, '0')
                 } else {
@@ -153,7 +151,7 @@ object SpiritBear: Module(
     }
 
     private fun splitLines(): List<String> {
-        if (!BossLifecycle.inBoss()) return emptyList()
+        if (!Boss.inBoss()) return emptyList()
 
         val lines = completedSplits.sortedBy { it.bear }.map { split ->
             splitLine(
@@ -167,27 +165,27 @@ object SpiritBear: Module(
         }.toMutableList()
 
         val currentBear = completedSplits.size + 1
-        if (!BossLifecycle.ended && currentBear <= 4) {
+        if (!Boss.ended && currentBear <= 4) {
             val spawnStartTime = BearTracker.spawnStartTimes.getOrNull(currentBear - 1)
             val spawnTime = BearTracker.spawnTimes.getOrNull(currentBear - 1)
-            val killTime = spawnTime?.let { formatKillTime(Timers.timer - it) } ?: formatPendingKillTime()
+            val killTime = spawnTime?.let { formatKillTime(Boss.ticks - it) } ?: formatPendingKillTime()
 
             lines.add(
                 splitLine(
                     currentBear,
-                    formatOptionalSeconds(spawnStartTime, Timers.timer),
-                    formatOptionalSeconds(spawnTime, Timers.timer),
-                    formatSeconds(Timers.timer),
+                    formatOptionalSeconds(spawnStartTime, Boss.ticks),
+                    formatOptionalSeconds(spawnTime, Boss.ticks),
+                    formatSeconds(Boss.ticks),
                     killTime,
-                    formatSeconds(Timers.timer)
+                    formatSeconds(Boss.ticks)
                 )
             )
         }
 
-        val totalTicks = if (BossLifecycle.ended) {
-            BearTracker.killTimes.lastOrNull() ?: Timers.timer
+        val totalTicks = if (Boss.ended) {
+            BearTracker.killTimes.lastOrNull() ?: Boss.ticks
         } else {
-            Timers.timer
+            Boss.ticks
         }
         lines.add(splitTotalLine(currentBear.coerceAtMost(4), "", "", "", "", formatSeconds(totalTicks)))
 
@@ -301,7 +299,7 @@ object SpiritBear: Module(
         on<M4Event.BearSpawn> {
             val bearIndex = BearTracker.spawnStartTimes.size
             if (bearIndex < 1) return@on
-            reportBearPersonalBest(bearIndex, Timers.timer)
+            reportBearPersonalBest(bearIndex, tick)
         }
 
         on<M4Event.BearKill> {
@@ -314,7 +312,7 @@ object SpiritBear: Module(
         }
 
         on<RenderExtractEvent> {
-            if (!experimentalRender || !BossLifecycle.inBoss()) return@on
+            if (!experimentalRender || !Boss.inBoss()) return@on
 
             val predictions = ParticleTrails.predictions
             if (predictions.size < 2) return@on

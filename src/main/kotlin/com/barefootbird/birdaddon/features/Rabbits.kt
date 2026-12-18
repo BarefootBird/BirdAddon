@@ -1,9 +1,8 @@
-package com.barefootbird.birdaddon.features.impl.m4
+package com.barefootbird.birdaddon.features
 
+import com.barefootbird.birdaddon.state.Boss
 import com.barefootbird.birdaddon.state.BearTracker
 import com.barefootbird.birdaddon.state.Mobs
-import com.barefootbird.birdaddon.state.Timers
-import com.barefootbird.birdaddon.state.BossLifecycle
 import com.barefootbird.birdaddon.core.settings.withDependency
 import com.barefootbird.birdaddon.core.settings.BooleanSetting
 import com.barefootbird.birdaddon.core.settings.NumberSetting
@@ -88,10 +87,10 @@ object Rabbits: Module(
     }
 
     private fun displayLines(): List<String> {
-        if (!BossLifecycle.inBoss() || Dungeon.floor?.isMM != true) return emptyList()
+        if (!Boss.inBoss() || Dungeon.floor?.isMM != true) return emptyList()
 
         val lines = mutableListOf<String>()
-        val ticksUntilRabbitSpawn = RABBIT_SPAWN_TIME - Timers.timer
+        val ticksUntilRabbitSpawn = RABBIT_SPAWN_TIME - Boss.ticks
         if (ticksUntilRabbitSpawn <= 0) return emptyList()
 
         val shouldShowTimer = (showFromStart || (ticksUntilRabbitSpawn <= secondsBefore * 20 && !showAfterB1) || (showAfterB1 && BearTracker.spawnStartTimes.isNotEmpty()))
@@ -153,7 +152,7 @@ object Rabbits: Module(
         }
 
         on<RenderExtractEvent> {
-            if (!BossLifecycle.inBoss()) return@on
+            if (!Boss.inBoss()) return@on
             if (!showRabbitsInHutch) return@on
 
             hutches.forEachIndexed { index, hutch ->

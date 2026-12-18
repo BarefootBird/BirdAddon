@@ -1,6 +1,6 @@
 package com.barefootbird.birdaddon.commands
 
-import com.barefootbird.birdaddon.features.impl.m4.ExtraStats
+import com.barefootbird.birdaddon.features.ExtraStats
 import com.barefootbird.birdaddon.core.modMessage
 import com.github.stivais.commodore.Commodore
 

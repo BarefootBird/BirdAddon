@@ -1,8 +1,8 @@
-package com.barefootbird.birdaddon.features.impl.m4
+package com.barefootbird.birdaddon.features
 
-import com.barefootbird.birdaddon.events.M4Event
-import com.barefootbird.birdaddon.features.impl.m4.Decoy.npcs
-import com.barefootbird.birdaddon.state.BossLifecycle
+import com.barefootbird.birdaddon.state.Boss
+import com.barefootbird.birdaddon.core.events.M4Event
+import com.barefootbird.birdaddon.features.Decoy.npcs
 import com.barefootbird.birdaddon.core.settings.BooleanSetting
 import com.barefootbird.birdaddon.core.settings.SelectorSetting
 import com.barefootbird.birdaddon.core.events.RenderExtractEvent
@@ -50,11 +50,10 @@ object RenderOptimizer: Module(
         return entity.x > 17 && entity.z > 17
     }
 
-    var ended = false
 
     @JvmStatic
     fun shouldHideParticle(particleOptions: ParticleOptions): Boolean {
-        if (!enabled || !BossLifecycle.inBoss() || !hideParticles) return false
+        if (!enabled || !Boss.inBoss() || !hideParticles) return false
         val type = particleOptions.type
         if (type == ParticleTypes.HAPPY_VILLAGER && healerCircle) return false
         if (type == ParticleTypes.FIREWORK && mageBeam) return false
@@ -63,10 +62,10 @@ object RenderOptimizer: Module(
 
     @JvmStatic
     fun shouldHideEntity(entity: Entity): Boolean {
-        if (!BossLifecycle.inBoss() || !enabled) return false
+        if (!Boss.inBoss() || !enabled) return false
 
         // Hide invis armorstands, but keep the ones that are holding items (bow and tribal spear)
-        if (hideInvisArmorStands && entity is ArmorStand && entity.isInvisible && entity.mainHandItem.isEmpty && !ended) {
+        if (hideInvisArmorStands && entity is ArmorStand && entity.isInvisible && entity.mainHandItem.isEmpty && !Boss.ended) {
             return true
         }
 
@@ -77,16 +76,8 @@ object RenderOptimizer: Module(
     }
 
     init {
-        on<M4Event.End> {
-            ended = true
-        }
-
-        on<LevelEvent.Load> {
-            ended = false
-        }
-
         on<RenderExtractEvent> {
-            if (!BossLifecycle.inBoss()) return@on
+            if (!Boss.inBoss()) return@on
             runCatching {
                 val style = renderStyle
 
@@ -102,4 +93,16 @@ object RenderOptimizer: Module(
             }
         }
     }
+}
+
+enum class NpcVisibility {
+    ALL,
+    RELEVANT_ONLY,
+    NONE
+}
+
+enum class NpcHighlight {
+    NONE,
+    RELEVANT_ONLY,
+    ALL
 }

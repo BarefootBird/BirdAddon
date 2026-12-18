@@ -1,10 +1,9 @@
-package com.barefootbird.birdaddon.features.impl.m4
+package com.barefootbird.birdaddon.features
 
-import com.barefootbird.birdaddon.state.Timers
+import com.barefootbird.birdaddon.state.Boss
 import com.barefootbird.birdaddon.core.modMessage
 import com.barefootbird.birdaddon.core.sendCommand
 import com.barefootbird.birdaddon.state.BearTracker
-import com.barefootbird.birdaddon.state.BossLifecycle
 import com.barefootbird.birdaddon.core.settings.withDependency
 import com.barefootbird.birdaddon.core.settings.BooleanSetting
 import com.barefootbird.birdaddon.core.settings.StringSetting
@@ -36,7 +35,7 @@ object Tac: Module(
     private val printTacToPartyChat by BooleanSetting("Print Tac to pchat", true, "Prints tac time to party chat")
 
     private fun timerText(): String {
-        if (!BossLifecycle.inBoss()) return ""
+        if (!Boss.inBoss()) return ""
         if (tacTime >= 0) {
             return "$prefix${(tacTime / 20.0).toFixed(2)}s"
         }
@@ -57,10 +56,10 @@ object Tac: Module(
                     if (Dungeon.inBoss && Dungeon.isFloor(4)) {
                         if (Dungeon.currentClass == DungeonClass.TANK || !printTimeOnlyOnTank) {
                             if (printTacToPartyChat) {
-                                sendCommand("pc BirdAddon > Tacced at ${((Timers.bearTimer / 20.0).toFixed(2))}s")
+                                sendCommand("pc BirdAddon > Tacced at ${((BearTracker.bearTimer / 20.0).toFixed(2))}s")
                             } else {
                                 modMessage(
-                                    "Tacced at ${((Timers.bearTimer / 20.0).toFixed(2))}s"
+                                    "Tacced at ${((BearTracker.bearTimer / 20.0).toFixed(2))}s"
                                 )
                             }
                         }

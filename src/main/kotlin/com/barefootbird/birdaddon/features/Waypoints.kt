@@ -1,5 +1,6 @@
-package com.barefootbird.birdaddon.features.impl.m4
+package com.barefootbird.birdaddon.features
 
+import com.barefootbird.birdaddon.state.Boss
 import com.barefootbird.birdaddon.core.config.ModConfig
 import com.barefootbird.birdaddon.core.settings.BooleanSetting
 import com.barefootbird.birdaddon.core.settings.SelectorSetting
@@ -10,13 +11,11 @@ import com.barefootbird.birdaddon.core.Color
 import com.barefootbird.birdaddon.core.Colors
 import com.barefootbird.birdaddon.state.DungeonClass
 import com.barefootbird.birdaddon.state.Dungeon
-import com.barefootbird.birdaddon.state.Timers
 import com.barefootbird.birdaddon.state.Islands.onCgm4
 import com.barefootbird.birdaddon.state.Islands.onM4Miku
 import com.barefootbird.birdaddon.state.Mobs
 import com.barefootbird.birdaddon.core.modMessage
 import com.barefootbird.birdaddon.state.BearTracker
-import com.barefootbird.birdaddon.state.BossLifecycle
 import com.barefootbird.birdaddon.core.render.drawStyledBox
 import net.minecraft.core.BlockPos
 import net.minecraft.world.phys.AABB
@@ -207,7 +206,7 @@ object Waypoints: Module(
         var newPos = pos
         if (onCgm4) {
             newPos = BlockPos(pos.x - 2, pos.y - 41, pos.z -2) // cgm4's island is offset from actual m4
-        } else if (BossLifecycle.inBoss() && !onM4Miku) {
+        } else if (Boss.inBoss() && !onM4Miku) {
             modMessage("need to be in f4/m4 or on catgirlm4's/m4miku's is")
         }
         if (waypoints.removeIf { it.pos.x == newPos.x && it.pos.y == newPos.y && it.pos.z == newPos.z }) {
@@ -223,7 +222,7 @@ object Waypoints: Module(
         if (onCgm4) {
             newPos = BlockPos(pos.x - 2, pos.y - 41, pos.z -2) // cgm4's island is offset from actual m4
         } else {
-            if (!BossLifecycle.inBoss() && !onM4Miku) {
+            if (!Boss.inBoss() && !onM4Miku) {
                 modMessage("need to be in f4/m4 or on catgirlm4's/m4miku's is")
             }
         }
@@ -266,13 +265,13 @@ object Waypoints: Module(
             }
         }
         if (event.endsWith("s")) {
-            return Timers.timer / 20.0 > event.slice(0..<event.length - 1).toInt()
+            return Boss.ticks / 20.0 > event.slice(0..<event.length - 1).toInt()
         }
         return false
     }
 
     fun RenderExtractEvent.renderCustomWaypoints() {
-        if (!onCgm4 && !onM4Miku && !BossLifecycle.inBoss()) return
+        if (!onCgm4 && !onM4Miku && !Boss.inBoss()) return
         waypoints.forEach {
             val clazz = dungeonClassFromName(it.clazz) ?: return@forEach
             if (onCgm4 || onM4Miku || clazz == Dungeon.currentClass) {
@@ -316,7 +315,7 @@ object Waypoints: Module(
         val shouldRender =
             (onCgm4 && showOnCgm4) ||
                     (onM4Miku && showOnM4Miku) ||
-                    BossLifecycle.inBoss()
+                    Boss.inBoss()
 
         if (!shouldRender || (bearSpawnOnlyWhenBearIsSpawning && (BearTracker.spawning() || BearTracker.spawned()))) {
             return
@@ -363,7 +362,7 @@ object Waypoints: Module(
     }
 
     private fun RenderExtractEvent.renderBowPickup () {
-        if (!(onCgm4 && showOnCgm4) && !(onM4Miku && showOnM4Miku) && !BossLifecycle.inBoss()) return
+        if (!(onCgm4 && showOnCgm4) && !(onM4Miku && showOnM4Miku) && !Boss.inBoss()) return
 
         val closestSpot = getBowSpawnSpot()
 
@@ -402,7 +401,7 @@ object Waypoints: Module(
     init {
         on<RenderExtractEvent> {
             renderCustomWaypoints()
-            if ((BossLifecycle.inBoss()) || onCgm4 || onM4Miku) {
+            if ((Boss.inBoss()) || onCgm4 || onM4Miku) {
                 if (bearSpawn && (!bearSpawnOnMage ||
                     onCgm4 ||
                     onM4Miku ||

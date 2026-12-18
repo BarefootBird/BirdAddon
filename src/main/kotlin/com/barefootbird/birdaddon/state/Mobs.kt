@@ -1,6 +1,6 @@
 package com.barefootbird.birdaddon.state
 
-import com.barefootbird.birdaddon.features.impl.m4.Highlight
+import com.barefootbird.birdaddon.features.Highlight
 import com.barefootbird.birdaddon.core.Debug
 import com.barefootbird.birdaddon.core.events.EntityEvent
 import com.barefootbird.birdaddon.core.events.onReceive
@@ -62,7 +62,7 @@ object Mobs {
         }
     }
 
-    private val searchBox = AABB(-36.0, 68.0, -36.0, 47.0, 110.0, 47.0) // m4 arena size
+    private val searchBox = Arena.BOUNDS
 
     // Everything below is changed on the game thread, under `lock`, as entities are added and removed.
     // Reads can come from other threads too, so they take the lock and get immutable snapshots.

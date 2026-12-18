@@ -1,5 +1,7 @@
 package com.barefootbird.birdaddon.core.gui
 
+import net.minecraft.network.chat.Style
+import net.minecraft.util.FormattedCharSequence
 import com.barefootbird.birdaddon.BirdAddon
 import com.barefootbird.birdaddon.core.Color
 import com.barefootbird.birdaddon.core.Module
@@ -274,7 +276,8 @@ class ConfigScreen : Screen(Component.literal("BirdAddon")) {
                 } else if (setting.value.isEmpty()) {
                     graphics.textMiddle(setting.placeholder, bx + 4, y + 17, y + 37, Theme.GRAY)
                 } else {
-                    graphics.textMiddle(font.plainSubstrByWidth(setting.value, right - bx - 8), bx + 4, y + 17, y + 37)
+                    // Shown as typed, so colour codes read as text rather than colouring it, like in the edit box.
+                    graphics.text(font, literalClipped(setting.value, right - bx - 8), bx + 4, y + 23, Theme.WHITE, false)
                 }
             }
             is ColorSetting -> drawColor(graphics, setting, x, y, right, ux, uy)
@@ -583,6 +586,13 @@ class ConfigScreen : Screen(Component.literal("BirdAddon")) {
             setResponder(onChange)
             setFocused(true)
         }
+    }
+
+    /** [text] without formatting codes applied, cut to fit in [width]. */
+    private fun literalClipped(text: String, width: Int): FormattedCharSequence {
+        var end = text.length
+        while (end > 0 && font.width(FormattedCharSequence.forward(text.substring(0, end), Style.EMPTY)) > width) end--
+        return FormattedCharSequence.forward(text.substring(0, end), Style.EMPTY)
     }
 
     private fun closeEditBox() {

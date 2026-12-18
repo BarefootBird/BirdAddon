@@ -1,5 +1,6 @@
-package com.barefootbird.birdaddon.features.impl.m4
+package com.barefootbird.birdaddon.features
 
+import com.barefootbird.birdaddon.state.Boss
 import com.barefootbird.birdaddon.core.settings.BooleanSetting
 import com.barefootbird.birdaddon.core.events.RenderExtractEvent
 import com.barefootbird.birdaddon.core.Debug
@@ -10,7 +11,6 @@ import com.barefootbird.birdaddon.core.Module
 import com.barefootbird.birdaddon.core.Colors
 import com.barefootbird.birdaddon.core.Vec2
 import com.barefootbird.birdaddon.state.BearTracker
-import com.barefootbird.birdaddon.state.BossLifecycle
 import com.barefootbird.birdaddon.core.settings.SelectorSetting
 import com.barefootbird.birdaddon.core.render.BoxStyle
 import com.barefootbird.birdaddon.core.render.drawStyledBox
@@ -107,7 +107,7 @@ object Decoy: Module(
         on<EntityEvent.Resync> { npcs.clear() }
 
         on<RenderExtractEvent> {
-            if (!BossLifecycle.inBoss()) return@on
+            if (!Boss.inBoss()) return@on
             if (onlyShowOnBers && Dungeon.currentClass != DungeonClass.BERSERK) return@on
             if (highlightBestDecoySpot && bestSpot != null && (!hideDecoySpotAfterB1 || BearTracker.spawnTimes.isEmpty())) {
                 val box = AABB(bestSpot!!.x - 0.5, bestSpot!!.y, bestSpot!!.z - 0.5, bestSpot!!.x + 0.5, bestSpot!!.y, bestSpot!!.z + 0.5)

@@ -1,6 +1,6 @@
 package com.barefootbird.birdaddon.mixin;
 
-import com.barefootbird.birdaddon.features.impl.m4.RenderOptimizer;
+import com.barefootbird.birdaddon.features.RenderOptimizer;
 import net.minecraft.client.particle.*;
 import net.minecraft.core.particles.ParticleOptions;
 import org.spongepowered.asm.mixin.Mixin;

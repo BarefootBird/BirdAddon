@@ -1,5 +1,6 @@
-package com.barefootbird.birdaddon.features.impl.m4
+package com.barefootbird.birdaddon.features
 
+import com.barefootbird.birdaddon.state.Boss
 import com.barefootbird.birdaddon.state.Mobs
 import com.barefootbird.birdaddon.core.mc
 import com.barefootbird.birdaddon.core.settings.BooleanSetting
@@ -15,7 +16,6 @@ import com.barefootbird.birdaddon.core.renderBoundingBox
 import com.barefootbird.birdaddon.state.Dungeon
 import com.barefootbird.birdaddon.state.Mobs.thorn
 import com.barefootbird.birdaddon.state.Mobs.bear
-import com.barefootbird.birdaddon.state.BossLifecycle
 import com.barefootbird.birdaddon.core.settings.withDependency
 import com.barefootbird.birdaddon.core.settings.NumberSetting
 import com.barefootbird.birdaddon.core.events.onReceive
@@ -149,7 +149,7 @@ object Highlight: Module(
     @JvmStatic
     fun shouldHideEntity(entity: Entity): Boolean {
         if (!enabled) return false
-        if (!BossLifecycle.inBoss()) return false
+        if (!Boss.inBoss()) return false
         if (hideNameTags) {
             if (entity is ArmorStand && entity.name.string.contains("❤")) return true
         }
@@ -287,14 +287,14 @@ object Highlight: Module(
     init {
 
         on<TickEvent.Server> {
-            if (!BossLifecycle.inBoss()) return@on
+            if (!Boss.inBoss()) return@on
             if (damaged > -1) {
                 damaged--
             }
         }
 
         onReceive<ClientboundHurtAnimationPacket> {
-            if (!BossLifecycle.inBoss()) return@onReceive
+            if (!Boss.inBoss()) return@onReceive
             val entity = mc.level!!.getEntity(this.id)
             if (entity is Ghast) {
                 damaged = dmgFlashDuration
@@ -302,7 +302,7 @@ object Highlight: Module(
         }
 
         on<RenderExtractEvent> {
-            if (!BossLifecycle.inBoss()) return@on
+            if (!Boss.inBoss()) return@on
             runCatching {
                 val style = renderStyle
 

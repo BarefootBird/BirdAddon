@@ -1,7 +1,7 @@
-package com.barefootbird.birdaddon.features.impl.m4
+package com.barefootbird.birdaddon.features
 
+import com.barefootbird.birdaddon.state.Boss
 import com.barefootbird.birdaddon.state.Mobs
-import com.barefootbird.birdaddon.state.BossLifecycle
 import com.barefootbird.birdaddon.core.settings.BooleanSetting
 import com.barefootbird.birdaddon.core.Module
 import com.barefootbird.birdaddon.core.Color
@@ -76,7 +76,7 @@ object MobCounters : Module(
     )
 
     private val hud by HUD(name, "Mob Counter Hud", false, example = { renderCounters(exampleCounters()) }) {
-        if (BossLifecycle.inBoss()) renderCounters(mobCounters())
+        if (Boss.inBoss()) renderCounters(mobCounters())
     }
 
     private fun GuiGraphicsExtractor.renderCounters(counters: List<Counter>): Pair<Int, Int> {

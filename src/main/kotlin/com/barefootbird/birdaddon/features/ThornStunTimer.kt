@@ -1,7 +1,8 @@
-package com.barefootbird.birdaddon.features.impl.m4
+package com.barefootbird.birdaddon.features
 
+import com.barefootbird.birdaddon.state.Arena
+import com.barefootbird.birdaddon.state.Boss
 import com.barefootbird.birdaddon.state.Mobs
-import com.barefootbird.birdaddon.state.BossLifecycle
 import com.barefootbird.birdaddon.core.mc
 import com.barefootbird.birdaddon.core.settings.BooleanSetting
 import com.barefootbird.birdaddon.core.settings.NumberSetting
@@ -53,7 +54,7 @@ object ThornStunTimer: Module(
         return template.replace($$"$timer", "${(timer / 20.0).toFixed(decimals)}s")
     }
     private fun timerText(): String {
-        if (!BossLifecycle.inBoss()) return ""
+        if (!Boss.inBoss()) return ""
         if (onlyShowOnHealer && Dungeon.currentClass != DungeonClass.HEALER) return ""
 
         if (timer >= 0) {
@@ -73,7 +74,7 @@ object ThornStunTimer: Module(
 
     init {
         onReceive<ClientboundHurtAnimationPacket> {
-            if (!BossLifecycle.inBoss()) return@onReceive
+            if (!Boss.inBoss()) return@onReceive
             val entity = mc.level!!.getEntity(this.id)
             if (entity is Ghast) {
                 timer = 82
@@ -81,7 +82,7 @@ object ThornStunTimer: Module(
         }
 
         on<RenderExtractEvent> {
-            if (!stunHelper || !BossLifecycle.inBoss()) return@on
+            if (!stunHelper || !Boss.inBoss()) return@on
             if (onlyShowOnHealer && Dungeon.currentClass != DungeonClass.HEALER) return@on
 
             if (firstTimer != -1) drawText("§5${(firstTimer / 20.0).toFixed(decimals)}s", firstStunPos, 2f, false)
@@ -89,7 +90,7 @@ object ThornStunTimer: Module(
         }
 
         on<TickEvent.Server> {
-            if (!BossLifecycle.inBoss()) return@on
+            if (!Boss.inBoss()) return@on
             if (timer > -1) {
                 timer--
             }
@@ -103,9 +104,9 @@ object ThornStunTimer: Module(
 
         // Thorn's position is applied on the game thread, so watch it there.
         on<TickEvent.End> {
-            if (!BossLifecycle.inBoss() || secondTimerStarted || secondTimer > -1) return@on
+            if (!Boss.inBoss() || secondTimerStarted || secondTimer > -1) return@on
             val thorn = Mobs.thorn ?: return@on
-            val angle = atan2(thorn.x - 5.5, thorn.z - 5.5)
+            val angle = atan2(thorn.x - Arena.MIDDLE.x, thorn.z - Arena.MIDDLE.z)
             /*
             thorn starts with angle of 0, moves towards negative angles before first stun.
             the timer is based on when thorn moves past 0 in to the positive direction
