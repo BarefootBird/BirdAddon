@@ -26,17 +26,8 @@ dependencies {
     modImplementation("net.fabricmc.fabric-api:fabric-api:${property("fabric_api_version")}")
 
     modRuntimeOnly("me.djtheredstoner:DevAuth-fabric:${property("devauth_version")}")
-    modImplementation("com.github.odtheking:Odin:${property("odin_version")}")
-
-    modImplementation("com.github.stivais:Commodore:${property("commodore_version")}")
-
-    property("minecraft_lwjgl_version").let { lwjglVersion ->
-        modImplementation("org.lwjgl:lwjgl-nanovg:$lwjglVersion")
-
-        listOf("windows", "linux", "macos", "macos-arm64").forEach { os ->
-            modImplementation("org.lwjgl:lwjgl-nanovg:$lwjglVersion:natives-$os")
-        }
-    }
+    // Bundled inside the mod jar, since nothing else provides it at runtime
+    include(modImplementation("com.github.stivais:Commodore:${property("commodore_version")}")!!)
 }
 
 loom {
@@ -66,6 +57,10 @@ tasks {
 
     remapSourcesJar {
         enabled = false
+    }
+
+    jar {
+        from("LICENSE.txt", "THIRD_PARTY_LICENSES.txt")
     }
 
     processResources {

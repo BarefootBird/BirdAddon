@@ -7,7 +7,6 @@ import com.barefootbird.birdaddon.core.events.BlockUpdateEvent
 import com.barefootbird.birdaddon.core.events.LevelEvent
 import com.barefootbird.birdaddon.core.events.on
 import com.barefootbird.birdaddon.core.events.onReceive
-import com.odtheking.odin.utils.skyblock.dungeon.DungeonUtils
 import net.minecraft.core.BlockPos
 import net.minecraft.network.protocol.game.ClientboundEntityEventPacket
 import net.minecraft.world.entity.Entity
@@ -21,8 +20,8 @@ import net.minecraft.world.level.block.Blocks
 
 object KillTracker {
 
-    private inline val blockLocations get() = if (DungeonUtils.floor?.isMM == true) m4BlockLocations else f4BlockLocations // coal/sea lantern blocks
-    inline val maxKills get() = if (DungeonUtils.floor?.isMM == true) 30 else 25
+    private inline val blockLocations get() = if (Dungeon.floor?.isMM == true) m4BlockLocations else f4BlockLocations // coal/sea lantern blocks
+    inline val maxKills get() = if (Dungeon.floor?.isMM == true) 30 else 25
     private val lastBlockLocation = BlockPos(7, 77, 34) // Last sea lantern/coal block
     var kills = 0
 

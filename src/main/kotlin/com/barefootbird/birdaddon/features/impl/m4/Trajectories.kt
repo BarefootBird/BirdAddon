@@ -1,9 +1,8 @@
 package com.barefootbird.birdaddon.features.impl.m4
 
-import com.barefootbird.birdaddon.core.Category
 import com.barefootbird.birdaddon.state.Mobs
-import com.odtheking.odin.clickgui.settings.impl.BooleanSetting
-import com.odtheking.odin.clickgui.settings.impl.SelectorSetting
+import com.barefootbird.birdaddon.core.settings.BooleanSetting
+import com.barefootbird.birdaddon.core.settings.SelectorSetting
 import com.barefootbird.birdaddon.core.events.RenderExtractEvent
 import com.barefootbird.birdaddon.core.events.TickEvent
 import com.barefootbird.birdaddon.core.events.on
@@ -19,9 +18,7 @@ import net.minecraft.world.phys.Vec3
 
 object Trajectories : Module (
         name = "Trajectories",
-        key = null,
         description = "Shows trajectories of sheeps/cows/chickens",
-        category = Category.M4
 ) {
     private val renderStyle by SelectorSetting(
         "Render Style",

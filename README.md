@@ -5,13 +5,11 @@ A general-purpose M4 mod aimed at helping players get faster runs!
 
 [![Discord](https://img.shields.io/discord/1206694833931157514?style=flat-square&label=Discord&color=%235865F2)](https://discord.gg/QyXwYvdch6)
 
-This mod is an addon for **Odin**:
-
-👉 https://github.com/odtheking/Odin
-
-- Odin must be installed to use Bird Addon
-- The compatible Odin/Minecraft version can be found on the release page
+- Requires [Fabric API](https://modrinth.com/mod/fabric-api) and [Fabric Language Kotlin](https://modrinth.com/mod/fabric-language-kotlin)
+- The compatible Minecraft version can be found on the release page
 - Use `/birdaddon` to open the config
+
+Bird Addon no longer needs Odin. It works with or without Odin installed
 
 # Features
 - Mob highlight
@@ -31,7 +29,7 @@ This mod is an addon for **Odin**:
 # Commands
 
 ## All features
-All features can be found under the M4 category in `/birdaddon`
+All features can be found in `/birdaddon`. Left click a feature to toggle it, right click to see its settings. Use "Edit HUD Layout" to move and resize HUD elements.
 
 ## Waypoints
 Waypoints can be edited during or after a boss fight, or on the private islands of `catgirlm4` or `M4Miku`.
@@ -57,7 +55,20 @@ Adds a waypoint at the block you are looking at, visible only for the specified 
 `/m4wp export` Exports your waypoint configuration for sharing.
 `/m4wp import` Imports a waypoint configuration.
 
+# Config
+
+Settings are saved in `.minecraft/config/birdaddon/`:
+- `config.json` - feature settings and HUD positions
+- `waypoints.json` - boss waypoints
+- `personalbests.json` - Spirit Bear personal bests
+
+When updating from a version that needed Odin, your settings, waypoints and personal bests are copied over from `config/odin/addons/` automatically the first time you launch. The old files are left in place.
+
 ---
+
+## Credits
+
+Some rendering code (rounded GUI shapes and world boxes/lines) is adapted from [Odin](https://github.com/odtheking/Odin), used under the BSD 3-Clause License.
 
 ## Bug Reports & Feedback
 

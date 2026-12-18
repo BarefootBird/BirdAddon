@@ -1,12 +1,11 @@
 package com.barefootbird.birdaddon.features.impl.m4
 
-import com.barefootbird.birdaddon.core.Category
 import com.barefootbird.birdaddon.state.Mobs
 import com.barefootbird.birdaddon.state.BossLifecycle
 import com.barefootbird.birdaddon.core.mc
-import com.odtheking.odin.clickgui.settings.impl.BooleanSetting
-import com.odtheking.odin.clickgui.settings.impl.NumberSetting
-import com.odtheking.odin.clickgui.settings.impl.StringSetting
+import com.barefootbird.birdaddon.core.settings.BooleanSetting
+import com.barefootbird.birdaddon.core.settings.NumberSetting
+import com.barefootbird.birdaddon.core.settings.StringSetting
 import com.barefootbird.birdaddon.core.events.LevelEvent
 import com.barefootbird.birdaddon.core.events.RenderExtractEvent
 import com.barefootbird.birdaddon.core.events.TickEvent
@@ -14,8 +13,8 @@ import com.barefootbird.birdaddon.core.events.on
 import com.barefootbird.birdaddon.core.events.onReceive
 import com.barefootbird.birdaddon.core.Module
 import com.barefootbird.birdaddon.core.render.drawText
-import com.odtheking.odin.utils.skyblock.dungeon.DungeonClass
-import com.odtheking.odin.utils.skyblock.dungeon.DungeonUtils
+import com.barefootbird.birdaddon.state.DungeonClass
+import com.barefootbird.birdaddon.state.Dungeon
 import com.barefootbird.birdaddon.core.toFixed
 import net.minecraft.network.protocol.game.ClientboundHurtAnimationPacket
 import net.minecraft.world.entity.monster.Ghast
@@ -24,9 +23,7 @@ import kotlin.math.atan2
 
 object ThornStunTimer: Module(
     name = "Stun",
-    key = null,
     description = "Shows information relevant to the stun",
-    category = Category.M4
 ) {
     private val hud by TextHUD(name, "Displays how long thorn is stunned for", false, example = { parseTemplate(notStunnedText) }) {
         timerText()
@@ -57,7 +54,7 @@ object ThornStunTimer: Module(
     }
     private fun timerText(): String {
         if (!BossLifecycle.inBoss()) return ""
-        if (onlyShowOnHealer && DungeonUtils.currentDungeonPlayer.clazz != DungeonClass.HEALER) return ""
+        if (onlyShowOnHealer && Dungeon.currentClass != DungeonClass.HEALER) return ""
 
         if (timer >= 0) {
             return parseTemplate(stunnedText)
@@ -85,7 +82,7 @@ object ThornStunTimer: Module(
 
         on<RenderExtractEvent> {
             if (!stunHelper || !BossLifecycle.inBoss()) return@on
-            if (onlyShowOnHealer && DungeonUtils.currentDungeonPlayer.clazz != DungeonClass.HEALER) return@on
+            if (onlyShowOnHealer && Dungeon.currentClass != DungeonClass.HEALER) return@on
 
             if (firstTimer != -1) drawText("§5${(firstTimer / 20.0).toFixed(decimals)}s", firstStunPos, 2f, false)
             if (secondTimer != -1) drawText("§5${(secondTimer / 20.0).toFixed(decimals)}s", secondStunPos, 2f, false)

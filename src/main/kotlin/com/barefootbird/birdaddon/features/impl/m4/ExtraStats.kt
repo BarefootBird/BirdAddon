@@ -2,11 +2,10 @@ package com.barefootbird.birdaddon.features.impl.m4
 
 import com.barefootbird.birdaddon.events.M4Event
 import com.barefootbird.birdaddon.state.BowTracker
-import com.barefootbird.birdaddon.core.Category
 import com.barefootbird.birdaddon.state.Timers
 import com.barefootbird.birdaddon.core.modMessage
 import com.barefootbird.birdaddon.state.BearTracker
-import com.odtheking.odin.clickgui.settings.impl.BooleanSetting
+import com.barefootbird.birdaddon.core.settings.BooleanSetting
 import com.barefootbird.birdaddon.core.events.on
 import com.barefootbird.birdaddon.core.Module
 import com.barefootbird.birdaddon.core.toFixed
@@ -24,9 +23,7 @@ import kotlin.time.Duration.Companion.milliseconds
 @OptIn(DelicateCoroutinesApi::class)
 object ExtraStats: Module(
     name = "Extra Stats",
-    key = null,
     description = "Shows stats from your run",
-    category = Category.M4
 ) {
     private val extraStats by BooleanSetting("Extra Stats Menu", true, desc = "Shows the extra stats menu at the end of the run")
 

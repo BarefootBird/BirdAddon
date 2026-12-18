@@ -2,10 +2,9 @@ package com.barefootbird.birdaddon.features.impl.m4
 
 import com.barefootbird.birdaddon.events.M4Event
 import com.barefootbird.birdaddon.features.impl.m4.Decoy.npcs
-import com.barefootbird.birdaddon.core.Category
 import com.barefootbird.birdaddon.state.BossLifecycle
-import com.odtheking.odin.clickgui.settings.impl.BooleanSetting
-import com.odtheking.odin.clickgui.settings.impl.SelectorSetting
+import com.barefootbird.birdaddon.core.settings.BooleanSetting
+import com.barefootbird.birdaddon.core.settings.SelectorSetting
 import com.barefootbird.birdaddon.core.events.RenderExtractEvent
 import com.barefootbird.birdaddon.core.events.LevelEvent
 import com.barefootbird.birdaddon.core.events.on
@@ -22,9 +21,7 @@ import net.minecraft.world.entity.decoration.ArmorStand
 
 object RenderOptimizer: Module(
     name = "Render Optimizer",
-    key = null,
     description = "Improves performance by not rendering certain things",
-    category = Category.M4
 ) {
     private val hideParticles by BooleanSetting("Hide Particles", true, desc = "Hides all the particles")
     private val healerCircle by BooleanSetting("Except Healer Circle", true, desc = "Shows healer circle particles even when hide particles is on") // HAPPY_VILLAGER

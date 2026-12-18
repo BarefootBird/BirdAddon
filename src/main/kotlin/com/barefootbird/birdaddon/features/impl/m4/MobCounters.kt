@@ -1,13 +1,12 @@
 package com.barefootbird.birdaddon.features.impl.m4
 
-import com.barefootbird.birdaddon.core.Category
 import com.barefootbird.birdaddon.state.Mobs
 import com.barefootbird.birdaddon.state.BossLifecycle
-import com.odtheking.odin.clickgui.settings.impl.BooleanSetting
+import com.barefootbird.birdaddon.core.settings.BooleanSetting
 import com.barefootbird.birdaddon.core.Module
 import com.barefootbird.birdaddon.core.Color
 import com.barefootbird.birdaddon.core.Colors
-import com.odtheking.odin.utils.render.textDim
+import com.barefootbird.birdaddon.core.render.textDim
 import net.minecraft.client.gui.GuiGraphicsExtractor
 import net.minecraft.world.entity.Entity
 import net.minecraft.world.entity.ambient.Bat
@@ -19,9 +18,7 @@ import net.minecraft.world.entity.animal.wolf.Wolf
 
 object MobCounters : Module(
     name = "Mob Counter",
-    key = null,
     description = "Shows how many mobs are alive in m4",
-    category = Category.M4
 ) {
 
     private data class Counter(

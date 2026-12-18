@@ -1,23 +1,22 @@
 package com.barefootbird.birdaddon.features.impl.m4
 
-import com.barefootbird.birdaddon.core.Category
 import com.barefootbird.birdaddon.state.BearTracker
 import com.barefootbird.birdaddon.state.Mobs
 import com.barefootbird.birdaddon.state.Timers
 import com.barefootbird.birdaddon.state.BossLifecycle
-import com.odtheking.odin.clickgui.settings.RenderableSetting.Companion.withDependency
-import com.odtheking.odin.clickgui.settings.impl.BooleanSetting
-import com.odtheking.odin.clickgui.settings.impl.NumberSetting
-import com.odtheking.odin.clickgui.settings.impl.StringSetting
+import com.barefootbird.birdaddon.core.settings.withDependency
+import com.barefootbird.birdaddon.core.settings.BooleanSetting
+import com.barefootbird.birdaddon.core.settings.NumberSetting
+import com.barefootbird.birdaddon.core.settings.StringSetting
 import com.barefootbird.birdaddon.core.events.RenderExtractEvent
 import com.barefootbird.birdaddon.core.events.TickEvent
 import com.barefootbird.birdaddon.core.events.on
 import com.barefootbird.birdaddon.core.Module
 import com.barefootbird.birdaddon.core.Colors
 import com.barefootbird.birdaddon.core.render.drawText
-import com.odtheking.odin.utils.render.textDim
-import com.odtheking.odin.utils.skyblock.dungeon.DungeonClass
-import com.odtheking.odin.utils.skyblock.dungeon.DungeonUtils
+import com.barefootbird.birdaddon.core.render.textDim
+import com.barefootbird.birdaddon.state.DungeonClass
+import com.barefootbird.birdaddon.state.Dungeon
 import com.barefootbird.birdaddon.core.toFixed
 import net.minecraft.client.gui.GuiGraphicsExtractor
 import net.minecraft.world.entity.ambient.Bat
@@ -29,7 +28,6 @@ import net.minecraft.world.phys.Vec3
 object Rabbits: Module(
     name = "Rabbits",
     description = "Features for rabbits",
-    category = Category.M4
 ) {
 
     private val showRabbitsInHutch by BooleanSetting("Show Rabbits in hutch", true, "Shows how many rabbits are in a hutch")
@@ -90,7 +88,7 @@ object Rabbits: Module(
     }
 
     private fun displayLines(): List<String> {
-        if (!BossLifecycle.inBoss() || DungeonUtils.floor?.isMM != true) return emptyList()
+        if (!BossLifecycle.inBoss() || Dungeon.floor?.isMM != true) return emptyList()
 
         val lines = mutableListOf<String>()
         val ticksUntilRabbitSpawn = RABBIT_SPAWN_TIME - Timers.timer
@@ -103,7 +101,7 @@ object Rabbits: Module(
 
         lines.add("§b$displayText ${(ticksUntilRabbitSpawn / 20.0).toFixed(decimals)}s")
 
-        if (showArenaMobs && DungeonUtils.currentDungeonPlayer.clazz != DungeonClass.HEALER) {
+        if (showArenaMobs && Dungeon.currentClass != DungeonClass.HEALER) {
             val groundMobs = Mobs.animalsOf(Cow::class.java).size + Mobs.animalsOf(Wolf::class.java).size
 
             if (groundMobs > 0 || !hideWhen0) {
@@ -111,7 +109,7 @@ object Rabbits: Module(
             }
         }
 
-        if (showBats && DungeonUtils.currentDungeonPlayer.clazz in setOf(DungeonClass.BERSERK, DungeonClass.MAGE)) {
+        if (showBats && Dungeon.currentClass in setOf(DungeonClass.BERSERK, DungeonClass.MAGE)) {
             val bats = Mobs.animalsOf(Bat::class.java).size
             if (bats > 0 || !hideWhen0) {
                 lines.add("§fBats: $bats")

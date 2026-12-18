@@ -1,15 +1,15 @@
 package com.barefootbird.birdaddon.features.impl.m4
 
-import com.barefootbird.birdaddon.core.Category
-import com.odtheking.odin.clickgui.settings.impl.BooleanSetting
-import com.odtheking.odin.clickgui.settings.impl.SelectorSetting
+import com.barefootbird.birdaddon.core.config.ModConfig
+import com.barefootbird.birdaddon.core.settings.BooleanSetting
+import com.barefootbird.birdaddon.core.settings.SelectorSetting
 import com.barefootbird.birdaddon.core.events.RenderExtractEvent
 import com.barefootbird.birdaddon.core.events.on
 import com.barefootbird.birdaddon.core.Module
 import com.barefootbird.birdaddon.core.Color
 import com.barefootbird.birdaddon.core.Colors
-import com.odtheking.odin.utils.skyblock.dungeon.DungeonClass
-import com.odtheking.odin.utils.skyblock.dungeon.DungeonUtils
+import com.barefootbird.birdaddon.state.DungeonClass
+import com.barefootbird.birdaddon.state.Dungeon
 import com.barefootbird.birdaddon.state.Timers
 import com.barefootbird.birdaddon.state.Islands.onCgm4
 import com.barefootbird.birdaddon.state.Islands.onM4Miku
@@ -23,16 +23,15 @@ import net.minecraft.world.phys.AABB
 import com.google.gson.Gson
 import com.google.gson.GsonBuilder
 import com.google.gson.reflect.TypeToken
-import com.odtheking.odin.clickgui.settings.RenderableSetting.Companion.withDependency
-import com.odtheking.odin.clickgui.settings.impl.ActionSetting
-import com.odtheking.odin.clickgui.settings.impl.ColorSetting
+import com.barefootbird.birdaddon.core.settings.withDependency
+import com.barefootbird.birdaddon.core.settings.ActionSetting
+import com.barefootbird.birdaddon.core.settings.ColorSetting
 import com.barefootbird.birdaddon.core.events.LevelEvent
 import com.barefootbird.birdaddon.core.render.BoxStyle
 import com.barefootbird.birdaddon.core.render.drawLine
 import com.barefootbird.birdaddon.core.setClipboardContent
 import net.minecraft.world.phys.Vec3
 import java.io.ByteArrayOutputStream
-import java.io.File
 import java.util.zip.GZIPInputStream
 import java.util.zip.GZIPOutputStream
 import kotlin.io.encoding.Base64
@@ -43,9 +42,7 @@ import kotlin.math.sin
 
 object Waypoints: Module(
     name = "Waypoints",
-    key = null,
     description = "Waypoints for m4",
-    category = Category.M4
 ) {
     private val renderStyle by SelectorSetting(
         "Render Style",
@@ -57,7 +54,7 @@ object Waypoints: Module(
     private val showOnM4Miku by BooleanSetting("Show on m4miku", true, "Shows the waypoints on m4miku's is")
     private val loadCommand by ActionSetting(
         "Load Waypoints from file",
-        "Load Waypoints from .minecraft/config/odin/addons/m4waypoints.json"
+        "Load Waypoints from .minecraft/config/birdaddon/waypoints.json"
     ) { loadWaypoints() }
 
     private val bearSpawn by BooleanSetting("Bear Spawn Waypoint", true, "Shows the waypoint for bear spawn")
@@ -112,7 +109,7 @@ object Waypoints: Module(
         "Only shows the bow pickup waypoint when you're on tank class"
     ).withDependency { bowPickupWaypoint }
 
-    val wpConfig = File(mc.gameDirectory, "config/odin/addons/m4waypoints.json")
+    val wpConfig = ModConfig.file("waypoints.json")
 
 
     data class Waypoint(
@@ -278,14 +275,14 @@ object Waypoints: Module(
         if (!onCgm4 && !onM4Miku && !BossLifecycle.inBoss()) return
         waypoints.forEach {
             val clazz = dungeonClassFromName(it.clazz) ?: return@forEach
-            if (onCgm4 || onM4Miku || clazz == DungeonUtils.currentDungeonPlayer.clazz) {
+            if (onCgm4 || onM4Miku || clazz == Dungeon.currentClass) {
                 if (onCgm4 && showOnCgm4) {
                     renderWaypoint(BlockPos(it.pos.x + 2, it.pos.y + 41, it.pos.z + 2), clazz)
                 } else if (onM4Miku && showOnM4Miku) {
                     renderWaypoint(BlockPos(it.pos.x, it.pos.y, it.pos.z), clazz)
                 } else {
                     if (shouldRenderNow(it.start, it.end)) {
-                        renderWaypoint(it.pos, DungeonUtils.currentDungeonPlayer.clazz)
+                        renderWaypoint(it.pos, Dungeon.currentClass)
                     }
                 }
             }
@@ -409,13 +406,13 @@ object Waypoints: Module(
                 if (bearSpawn && (!bearSpawnOnMage ||
                     onCgm4 ||
                     onM4Miku ||
-                    DungeonUtils.currentDungeonPlayer.clazz == DungeonClass.MAGE)) {
+                    Dungeon.currentClass == DungeonClass.MAGE)) {
                     renderBearSpawn()
                 }
                 if (bowPickupWaypoint && (!bowPickupWaypointOnlyOnTank ||
                     onCgm4 ||
                     onM4Miku ||
-                    DungeonUtils.currentDungeonPlayer.clazz == DungeonClass.TANK
+                    Dungeon.currentClass == DungeonClass.TANK
                     )) {
                     renderBowPickup()
                 }

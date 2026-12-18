@@ -1,20 +1,19 @@
 package com.barefootbird.birdaddon.features.impl.m4
 
-import com.barefootbird.birdaddon.core.Category
 import com.barefootbird.birdaddon.state.Timers
 import com.barefootbird.birdaddon.core.modMessage
 import com.barefootbird.birdaddon.core.sendCommand
 import com.barefootbird.birdaddon.state.BearTracker
 import com.barefootbird.birdaddon.state.BossLifecycle
-import com.odtheking.odin.clickgui.settings.RenderableSetting.Companion.withDependency
-import com.odtheking.odin.clickgui.settings.impl.BooleanSetting
-import com.odtheking.odin.clickgui.settings.impl.StringSetting
+import com.barefootbird.birdaddon.core.settings.withDependency
+import com.barefootbird.birdaddon.core.settings.BooleanSetting
+import com.barefootbird.birdaddon.core.settings.StringSetting
 import com.barefootbird.birdaddon.core.events.TickEvent
 import com.barefootbird.birdaddon.core.events.on
 import com.barefootbird.birdaddon.core.events.onSend
 import com.barefootbird.birdaddon.core.Module
-import com.odtheking.odin.utils.skyblock.dungeon.DungeonClass
-import com.odtheking.odin.utils.skyblock.dungeon.DungeonUtils
+import com.barefootbird.birdaddon.state.DungeonClass
+import com.barefootbird.birdaddon.state.Dungeon
 import com.barefootbird.birdaddon.core.toFixed
 import kotlinx.coroutines.DelicateCoroutinesApi
 import net.minecraft.network.protocol.game.ServerboundUseItemPacket
@@ -24,9 +23,7 @@ import net.minecraft.world.InteractionHand
 @OptIn(DelicateCoroutinesApi::class)
 object Tac: Module(
     name = "Tac",
-    key = null,
     description = "Stuff for tactical insertion",
-    category = Category.M4
 ) {
     private val hud by TextHUD(name, "Displays how much time is left on the Tactical Insertion ability", false, example = { "${prefix}1.55s" }) {
         timerText()
@@ -58,8 +55,8 @@ object Tac: Module(
                     tacTime = 60
                 }
                 if (printTacTime && BearTracker.spawning()) {
-                    if (DungeonUtils.inBoss && DungeonUtils.isFloor(4)) {
-                        if (DungeonUtils.currentDungeonPlayer.clazz == DungeonClass.TANK || !printTimeOnlyOnTank) {
+                    if (Dungeon.inBoss && Dungeon.isFloor(4)) {
+                        if (Dungeon.currentClass == DungeonClass.TANK || !printTimeOnlyOnTank) {
                             if (printTacToPartyChat) {
                                 sendCommand("pc BirdAddon > Tacced at ${((Timers.bearTimer / 20.0).toFixed(2))}s")
                             } else {

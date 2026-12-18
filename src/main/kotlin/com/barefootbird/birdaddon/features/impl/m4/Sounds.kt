@@ -1,16 +1,13 @@
 package com.barefootbird.birdaddon.features.impl.m4
 
-import com.barefootbird.birdaddon.core.Category
 import com.barefootbird.birdaddon.state.BossLifecycle
-import com.odtheking.odin.clickgui.settings.impl.BooleanSetting
+import com.barefootbird.birdaddon.core.settings.BooleanSetting
 import com.barefootbird.birdaddon.core.Module
 
 
 object Sounds: Module(
     name = "Sounds",
-    key = null,
     description = "Mutes annoying sounds in m4 boss",
-    category = Category.M4
 ) {
     private val muteAnimalSounds by BooleanSetting("Mute animals", true, desc = "Mutes the sounds of m4 animals")
     private val muteThorn by BooleanSetting("Mute Thorn", true, desc = "Mutes thorn")

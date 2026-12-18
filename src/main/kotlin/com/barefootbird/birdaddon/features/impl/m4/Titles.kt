@@ -2,20 +2,19 @@ package com.barefootbird.birdaddon.features.impl.m4
 
 
 import com.barefootbird.birdaddon.events.M4Event
-import com.barefootbird.birdaddon.core.Category
 import com.barefootbird.birdaddon.state.Timers
 import com.barefootbird.birdaddon.state.BossLifecycle
-import com.odtheking.odin.clickgui.settings.impl.BooleanSetting
-import com.odtheking.odin.clickgui.settings.impl.NumberSetting
+import com.barefootbird.birdaddon.core.settings.BooleanSetting
+import com.barefootbird.birdaddon.core.settings.NumberSetting
 import com.barefootbird.birdaddon.core.events.on
 import com.barefootbird.birdaddon.core.Module
-import com.odtheking.odin.utils.skyblock.dungeon.DungeonUtils
-import com.odtheking.odin.clickgui.settings.impl.StringSetting
+import com.barefootbird.birdaddon.state.Dungeon
+import com.barefootbird.birdaddon.core.settings.StringSetting
 import com.barefootbird.birdaddon.core.events.MessageEvent.Chat
 import com.barefootbird.birdaddon.core.events.TickEvent
 import com.barefootbird.birdaddon.core.events.LevelEvent
 import com.barefootbird.birdaddon.core.events.onReceive
-import com.odtheking.odin.utils.skyblock.dungeon.DungeonClass
+import com.barefootbird.birdaddon.state.DungeonClass
 import net.minecraft.network.protocol.game.ClientboundSetSubtitleTextPacket
 import net.minecraft.network.protocol.game.ClientboundSetTitleTextPacket
 import net.minecraft.network.protocol.game.ClientboundSetTitlesAnimationPacket
@@ -24,7 +23,6 @@ import net.minecraft.network.chat.Component
 object Titles: Module(
     name = "Titles",
     description = "Custom Titles for m4 (leave them blank to disable them)",
-    category = Category.M4
 ) {
     private val hideDefault by BooleanSetting("Hide Default Titles", true, desc = "Hides the titles for picking up bows and bears dying")
     private val titleDuration by NumberSetting("Title Duration Ticks", 20, 1..200, 1, "How long to display the title for")
@@ -92,11 +90,11 @@ object Titles: Module(
 
             if (message == bowPickup) {
                 pickupTime = Timers.timer
-                if (pickupWarning != "" && DungeonUtils.currentDungeonPlayer.clazz != DungeonClass.TANK) {
+                if (pickupWarning != "" && Dungeon.currentClass != DungeonClass.TANK) {
                     setTitle(pickupWarning)
                 }
 
-                if (tankPickup != "" && DungeonUtils.currentDungeonPlayer.clazz == DungeonClass.TANK) {
+                if (tankPickup != "" && Dungeon.currentClass == DungeonClass.TANK) {
                     setTitle(pickupWarning)
                 }
             }

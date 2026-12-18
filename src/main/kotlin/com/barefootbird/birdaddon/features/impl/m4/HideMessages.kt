@@ -1,17 +1,14 @@
 package com.barefootbird.birdaddon.features.impl.m4
 
-import com.barefootbird.birdaddon.core.Category
 import com.barefootbird.birdaddon.state.BossLifecycle
-import com.odtheking.odin.clickgui.settings.impl.BooleanSetting
+import com.barefootbird.birdaddon.core.settings.BooleanSetting
 import com.barefootbird.birdaddon.core.events.MessageEvent.Chat
 import com.barefootbird.birdaddon.core.events.on
 import com.barefootbird.birdaddon.core.Module
 
 object HideMessages: Module(
     name = "Hide Messages",
-    key = null,
     description = "Hides some messages in m4",
-    category = Category.M4
 ) {
     private val crowd by BooleanSetting("Crowd", true, desc = "Hides the messages from crowd")
     private val thorn by BooleanSetting("Thorn", true, desc = "Hides the messages from thorn")

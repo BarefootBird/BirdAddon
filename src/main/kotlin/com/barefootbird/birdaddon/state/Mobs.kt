@@ -6,7 +6,6 @@ import com.barefootbird.birdaddon.core.events.TickEvent
 import com.barefootbird.birdaddon.core.events.LevelEvent
 import com.barefootbird.birdaddon.core.events.on
 import com.barefootbird.birdaddon.core.Colors
-import com.odtheking.odin.utils.skyblock.dungeon.DungeonUtils
 import net.minecraft.world.entity.Entity
 import net.minecraft.world.entity.ambient.Bat
 import net.minecraft.world.entity.animal.chicken.Chicken
@@ -84,7 +83,7 @@ object Mobs {
         }
 
         on<TickEvent.Server> {
-            if (!DungeonUtils.isFloor(4) || !DungeonUtils.inBoss) return@on
+            if (!Dungeon.isFloor(4) || !Dungeon.inBoss) return@on
 
             runCatching {
 

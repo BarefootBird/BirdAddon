@@ -1,20 +1,17 @@
 package com.barefootbird.birdaddon.features.impl.m4
 
-import com.barefootbird.birdaddon.core.Category
 import com.barefootbird.birdaddon.state.Mobs
 import com.barefootbird.birdaddon.state.KillTracker
 import com.barefootbird.birdaddon.state.BossLifecycle
-import com.odtheking.odin.clickgui.settings.impl.BooleanSetting
+import com.barefootbird.birdaddon.core.settings.BooleanSetting
 import com.barefootbird.birdaddon.core.Module
 import com.barefootbird.birdaddon.core.Colors
-import com.odtheking.odin.utils.render.textDim
+import com.barefootbird.birdaddon.core.render.textDim
 import net.minecraft.client.gui.GuiGraphicsExtractor
 
 object OverkillDisplay : Module(
     name = "Overkill Display",
-    key = null,
     description = "Shows how much overkill in m4",
-    category = Category.M4
 ) {
 
     private val hideZero by BooleanSetting(

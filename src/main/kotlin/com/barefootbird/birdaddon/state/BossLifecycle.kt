@@ -7,7 +7,6 @@ import com.barefootbird.birdaddon.state.Timers.timer
 import com.barefootbird.birdaddon.core.events.LevelEvent
 import com.barefootbird.birdaddon.core.events.MessageEvent
 import com.barefootbird.birdaddon.core.events.on
-import com.odtheking.odin.utils.skyblock.dungeon.DungeonUtils
 
 object BossLifecycle {
     var thornDialogueStarted = false
@@ -18,7 +17,7 @@ object BossLifecycle {
     var ended = false
 
     fun inBoss(): Boolean {
-        return Debug.disableBossChecks || (DungeonUtils.inBoss && DungeonUtils.isFloor(4))
+        return Debug.disableBossChecks || (Dungeon.inBoss && Dungeon.isFloor(4))
     }
     init {
         on<MessageEvent.Chat> {

@@ -1,11 +1,10 @@
 package com.barefootbird.birdaddon.features.impl.m4
 
-import com.barefootbird.birdaddon.core.Category
 import com.barefootbird.birdaddon.state.Mobs
 import com.barefootbird.birdaddon.core.mc
-import com.odtheking.odin.clickgui.settings.impl.BooleanSetting
-import com.odtheking.odin.clickgui.settings.impl.ColorSetting
-import com.odtheking.odin.clickgui.settings.impl.SelectorSetting
+import com.barefootbird.birdaddon.core.settings.BooleanSetting
+import com.barefootbird.birdaddon.core.settings.ColorSetting
+import com.barefootbird.birdaddon.core.settings.SelectorSetting
 import com.barefootbird.birdaddon.core.events.RenderExtractEvent
 import com.barefootbird.birdaddon.core.events.TickEvent
 import com.barefootbird.birdaddon.core.events.on
@@ -13,17 +12,17 @@ import com.barefootbird.birdaddon.core.Module
 import com.barefootbird.birdaddon.core.Colors
 import com.barefootbird.birdaddon.core.render.drawStyledBox
 import com.barefootbird.birdaddon.core.renderBoundingBox
-import com.odtheking.odin.utils.skyblock.dungeon.DungeonUtils
+import com.barefootbird.birdaddon.state.Dungeon
 import com.barefootbird.birdaddon.state.Mobs.thorn
 import com.barefootbird.birdaddon.state.Mobs.bear
 import com.barefootbird.birdaddon.state.BossLifecycle
-import com.odtheking.odin.clickgui.settings.RenderableSetting.Companion.withDependency
-import com.odtheking.odin.clickgui.settings.impl.NumberSetting
+import com.barefootbird.birdaddon.core.settings.withDependency
+import com.barefootbird.birdaddon.core.settings.NumberSetting
 import com.barefootbird.birdaddon.core.events.onReceive
 import com.barefootbird.birdaddon.core.Color
 import com.barefootbird.birdaddon.core.render.BoxStyle
 import com.barefootbird.birdaddon.core.render.drawLine
-import com.odtheking.odin.utils.skyblock.dungeon.DungeonClass
+import com.barefootbird.birdaddon.state.DungeonClass
 import net.minecraft.network.protocol.game.ClientboundHurtAnimationPacket
 import net.minecraft.world.entity.Entity
 import net.minecraft.world.entity.ambient.Bat
@@ -41,9 +40,7 @@ import net.minecraft.world.phys.Vec3
 
 object Highlight: Module(
     name = "Highlight",
-    key = null,
     description = "Highlights M4 animals",
-    category = Category.M4
 ) {
     private val renderStyle by SelectorSetting(
         "Render Style",
@@ -330,7 +327,7 @@ object Highlight: Module(
                     }
                 }
 
-                if (highlightBear && !(onlyShowBearOnMage && DungeonUtils.currentDungeonPlayer.clazz != DungeonClass.MAGE)) {
+                if (highlightBear && !(onlyShowBearOnMage && Dungeon.currentClass != DungeonClass.MAGE)) {
                     bear?.let {
                         drawStyledBox(
                             if (noInterpolateBear) it.boundingBox else it.renderBoundingBox,

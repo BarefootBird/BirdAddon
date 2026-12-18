@@ -1,6 +1,6 @@
 package com.barefootbird.birdaddon.features.impl.m4
 
-import com.barefootbird.birdaddon.core.Category
+import com.barefootbird.birdaddon.core.config.ModConfig
 import com.barefootbird.birdaddon.events.M4Event
 import com.barefootbird.birdaddon.core.modMessage
 import com.barefootbird.birdaddon.state.BearTracker
@@ -8,30 +8,27 @@ import com.barefootbird.birdaddon.state.KillTracker
 import com.google.gson.Gson
 import com.google.gson.GsonBuilder
 import com.google.gson.reflect.TypeToken
-import com.odtheking.odin.clickgui.settings.impl.BooleanSetting
+import com.barefootbird.birdaddon.core.settings.BooleanSetting
 import com.barefootbird.birdaddon.core.events.LevelEvent
 import com.barefootbird.birdaddon.core.events.on
 import com.barefootbird.birdaddon.core.Module
 import com.barefootbird.birdaddon.core.Colors
-import com.odtheking.odin.utils.render.textDim
+import com.barefootbird.birdaddon.core.render.textDim
 import com.barefootbird.birdaddon.core.toFixed
 import com.barefootbird.birdaddon.state.Timers
 import com.barefootbird.birdaddon.state.ParticleTrails
 import com.barefootbird.birdaddon.state.BossLifecycle
-import com.odtheking.odin.clickgui.settings.RenderableSetting.Companion.withDependency
-import com.odtheking.odin.clickgui.settings.impl.NumberSetting
-import com.odtheking.odin.clickgui.settings.impl.StringSetting
+import com.barefootbird.birdaddon.core.settings.withDependency
+import com.barefootbird.birdaddon.core.settings.NumberSetting
+import com.barefootbird.birdaddon.core.settings.StringSetting
 import com.barefootbird.birdaddon.core.events.RenderExtractEvent
 import com.barefootbird.birdaddon.core.render.drawLine
-import com.odtheking.odin.utils.skyblock.dungeon.DungeonUtils
+import com.barefootbird.birdaddon.state.Dungeon
 import net.minecraft.client.gui.GuiGraphicsExtractor
-import java.io.File
 
 object SpiritBear: Module(
     name = "Spirit Bear",
-    key = null,
     description = "Shows the state of the spirit bear spawns",
-    category = Category.M4
 ) {
 
     private val hud by TextHUD(name, "Displays the current state of Spirit Bear in the HUD.", true, example = { parseTemplate(killPhaseText, 1, "§c1.55s", 0, 30) }) {
@@ -86,7 +83,7 @@ object SpiritBear: Module(
 
     private val decimals by NumberSetting("Decimals", 2, 1..2, 1, "How many decimals to show")
 
-    private val personalBestsFile = File(mc.gameDirectory, "config/odin/addons/m4personalbests.json")
+    private val personalBestsFile = ModConfig.file("personalbests.json")
     private val gson: Gson = GsonBuilder().setPrettyPrinting().create()
     private val personalBests = mutableMapOf<String, Float>()
     private val completedSplits = mutableListOf<BearSplit>()
@@ -279,7 +276,7 @@ object SpiritBear: Module(
     }
 
     private fun reportBearPersonalBest(bearIndex: Int, ticks: Int) {
-        val floor = if (DungeonUtils.floor!!.isMM) "M4" else "F4"
+        val floor = if (Dungeon.floor!!.isMM) "M4" else "F4"
         val key = "$floor Bear $bearIndex"
         val seconds = ticks / 20f
         val oldPb = personalBests[key] ?: 9999f

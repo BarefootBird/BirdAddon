@@ -1,7 +1,6 @@
 package com.barefootbird.birdaddon.features.impl.m4
 
-import com.barefootbird.birdaddon.core.Category
-import com.odtheking.odin.clickgui.settings.impl.BooleanSetting
+import com.barefootbird.birdaddon.core.settings.BooleanSetting
 import com.barefootbird.birdaddon.core.events.RenderExtractEvent
 import com.barefootbird.birdaddon.core.events.TickEvent
 import com.barefootbird.birdaddon.core.events.LevelEvent
@@ -11,11 +10,11 @@ import com.barefootbird.birdaddon.core.Colors
 import com.barefootbird.birdaddon.core.Vec2
 import com.barefootbird.birdaddon.state.BearTracker
 import com.barefootbird.birdaddon.state.BossLifecycle
-import com.odtheking.odin.clickgui.settings.impl.SelectorSetting
+import com.barefootbird.birdaddon.core.settings.SelectorSetting
 import com.barefootbird.birdaddon.core.render.BoxStyle
 import com.barefootbird.birdaddon.core.render.drawStyledBox
-import com.odtheking.odin.utils.skyblock.dungeon.DungeonClass
-import com.odtheking.odin.utils.skyblock.dungeon.DungeonUtils
+import com.barefootbird.birdaddon.state.DungeonClass
+import com.barefootbird.birdaddon.state.Dungeon
 import net.minecraft.world.entity.Entity
 import net.minecraft.world.entity.monster.skeleton.Skeleton
 import net.minecraft.world.entity.monster.skeleton.WitherSkeleton
@@ -29,9 +28,7 @@ import net.minecraft.world.phys.Vec3
 
 object Decoy: Module(
     name = "Decoy",
-    key = null,
     description = "Thing for m4 decoys",
-    category = Category.M4
 ) {
     private val highlightBestDecoySpot by BooleanSetting("Show best decoy spot", true, desc = "Highlights the best available decoy spot")
     private val hideDecoySpotAfterB1 by BooleanSetting("Hide decoy highlight after b1", true, desc = "Stops highlighting the decoy spot once b2 starts spawning")
@@ -112,7 +109,7 @@ object Decoy: Module(
 
         on<RenderExtractEvent> {
             if (!BossLifecycle.inBoss()) return@on
-            if (onlyShowOnBers && DungeonUtils.currentDungeonPlayer.clazz != DungeonClass.BERSERK) return@on
+            if (onlyShowOnBers && Dungeon.currentClass != DungeonClass.BERSERK) return@on
             if (highlightBestDecoySpot && bestSpot != null && (!hideDecoySpotAfterB1 || BearTracker.spawnTimes.isEmpty())) {
                 val box = AABB(bestSpot!!.x - 0.5, bestSpot!!.y, bestSpot!!.z - 0.5, bestSpot!!.x + 0.5, bestSpot!!.y, bestSpot!!.z + 0.5)
                 drawStyledBox(box, Colors.MINECRAFT_RED, renderStyle, depth)
