@@ -2,10 +2,12 @@ package com.barefootbird.birdaddon.features.impl.m4
 
 import com.barefootbird.birdaddon.events.M4Event
 import com.barefootbird.birdaddon.state.BowTracker
+import com.barefootbird.birdaddon.state.ThornClock
 import com.barefootbird.birdaddon.state.Timers
 import com.barefootbird.birdaddon.core.modMessage
 import com.barefootbird.birdaddon.state.BearTracker
 import com.barefootbird.birdaddon.core.settings.BooleanSetting
+import com.barefootbird.birdaddon.core.settings.withDependency
 import com.barefootbird.birdaddon.core.events.on
 import com.barefootbird.birdaddon.core.Module
 import com.barefootbird.birdaddon.core.toFixed
@@ -28,6 +30,10 @@ object ExtraStats: Module(
     private val extraStats by BooleanSetting("Extra Stats Menu", true, desc = "Shows the extra stats menu at the end of the run")
 
     private val printRunTime by BooleanSetting("Print Run Time", true, desc = "Prints run time in ticks to chat")
+    private val printTrueTime by BooleanSetting(
+        "Print \"True\" Time", true,
+        desc = "Prints the time of the final bow hit as the run time, instead of when the boss ended at the next half-second check",
+    ).withDependency { printRunTime }
     private val printLastBearBreakdown by BooleanSetting("Print Last Bear Breakdown", true, desc = "Prints the last bear time in chat")
 
     data class M4RunSnapshot(
@@ -38,6 +44,8 @@ object ExtraStats: Module(
         val bowReleased: Int?,
         val bowDrawn: Int?,
         val timer: Int,
+        /** The final bow hit, on the same tick count as [timer], or null if it wasn't seen. */
+        val finalHit: Int?,
     )
 
     val completedRuns = mutableMapOf<UUID, M4RunSnapshot>()
@@ -110,6 +118,10 @@ object ExtraStats: Module(
     init {
         on<M4Event.End> {
             val runId = UUID.randomUUID()
+            // Timers.timer starts a little after ThornClock's count, then both count the same server ticks.
+            // Shift the final hit onto Timers.timer so it lines up with the bear and bow times.
+            val startOffset = ThornClock.ticks - Timers.timer
+            val finalHit = ThornClock.finalHitAt.takeIf { it >= 0 }?.minus(startOffset)
             val snapshot = M4RunSnapshot(
                 runId = runId,
                 bearSpawnStartTimes = BearTracker.spawnStartTimes.toList(),
@@ -118,6 +130,7 @@ object ExtraStats: Module(
                 bowReleased = BowTracker.snapshot.release,
                 bowDrawn = BowTracker.snapshot.draw,
                 timer = Timers.timer,
+                finalHit = finalHit,
             )
 
             completedRuns[runId] = snapshot
@@ -130,7 +143,8 @@ object ExtraStats: Module(
                     sendBearStatsMenu(runId)
                 }
                 if (printRunTime) {
-                    modMessage("Thorn Defeated in ${(Timers.timer / 20.0).toFixed(2)}s")
+                    val runTime = if (printTrueTime && finalHit != null) finalHit else Timers.timer
+                    modMessage("Thorn Defeated in ${(runTime / 20.0).toFixed(2)}s")
                 }
                 if (printLastBearBreakdown) {
                     val pickup = BowTracker.snapshot.pickup
@@ -147,8 +161,9 @@ object ExtraStats: Module(
                         (draw - pickup) / 20.0
                     }s → Release +${
                         (release - draw) / 20.0
-                    }s → End +${
-                        (Timers.timer - release) / 20.0
+                    }s${
+                        if (finalHit == null) " → End +${(Timers.timer - release) / 20.0}"
+                        else " → Hit +${(finalHit - release) / 20.0}s → End +${(Timers.timer - finalHit) / 20.0}"
                     }s (${
                         (Timers.timer - spawnTime) / 20.0
                     }s after spawn)")

@@ -4,7 +4,6 @@ import com.barefootbird.birdaddon.core.Module
 import com.barefootbird.birdaddon.core.toFixed
 import com.barefootbird.birdaddon.state.Timers
 import com.barefootbird.birdaddon.state.BossLifecycle
-import kotlinx.coroutines.DelicateCoroutinesApi
 
 object Timer: Module(
     name = "Timer",

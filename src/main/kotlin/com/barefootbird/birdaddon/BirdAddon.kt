@@ -32,6 +32,7 @@ import com.barefootbird.birdaddon.state.BowTracker
 import com.barefootbird.birdaddon.state.Islands
 import com.barefootbird.birdaddon.state.BearTracker
 import com.barefootbird.birdaddon.state.BossLifecycle
+import com.barefootbird.birdaddon.state.ThornClock
 import com.barefootbird.birdaddon.state.Dungeon
 import com.barefootbird.birdaddon.state.Mobs
 import com.barefootbird.birdaddon.state.Timers
@@ -61,7 +62,7 @@ object BirdAddon : ClientModInitializer {
 
         // Register objects to event bus by adding to the list
         listOf(this, Scheduler, Dungeon, Timers, Mobs, Islands, EventDispatcher, ParticleTrails, BowTracker, KillTracker, BearTracker,
-            BossLifecycle).forEach { EventBus.subscribe(it) }
+            BossLifecycle, ThornClock).forEach { EventBus.subscribe(it) }
 
         // Register modules by adding to the list
         ModuleManager.register(

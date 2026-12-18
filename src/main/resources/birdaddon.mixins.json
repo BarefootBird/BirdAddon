@@ -20,6 +20,7 @@
     "ParticleEngineMixin",
     "ConnectionMixin",
     "ClientPacketListenerMixin",
-    "LevelChunkMixin"
+    "LevelChunkMixin",
+    "LivingEntityAccessor"
   ]
 }
