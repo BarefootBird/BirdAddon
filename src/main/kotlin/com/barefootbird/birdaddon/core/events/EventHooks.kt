@@ -41,8 +41,17 @@ object ServerTick {
     var now = 0L
         private set
 
+    /** [System.nanoTime] when [now] last went up. */
+    @Volatile
+    var lastTickNanos = 0L
+        private set
+
+    /** How far through the current server tick we probably are, from 0 to 1. */
+    fun partial(): Double = ((System.nanoTime() - lastTickNanos) / 50_000_000.0).coerceIn(0.0, 1.0)
+
     @JvmStatic
     fun tick() {
+        lastTickNanos = System.nanoTime()
         now++
         TickEvent.Server.postAndCatch()
     }

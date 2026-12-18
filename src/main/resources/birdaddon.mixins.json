@@ -21,6 +21,7 @@
     "ConnectionMixin",
     "ClientPacketListenerMixin",
     "LevelChunkMixin",
-    "LivingEntityAccessor"
+    "LivingEntityAccessor",
+    "MoveEntityPacketAccessor"
   ]
 }
