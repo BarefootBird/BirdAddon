@@ -11,6 +11,7 @@ import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
+import com.barefootbird.birdaddon.core.events.EventBus;
 
 @Mixin(value = Connection.class, priority = 500)
 final class ConnectionMixin {
@@ -23,6 +24,6 @@ final class ConnectionMixin {
 
     @Inject(method = "sendPacket", at = @At("HEAD"), cancellable = true)
     private void birdaddon$onSend(Packet<?> packet, ChannelFutureListener listener, boolean flush, CallbackInfo ci) {
-        if (new PacketEvent.Send(packet).postAndCatch()) ci.cancel();
+        if (EventBus.hasListeners(PacketEvent.Send.class) && new PacketEvent.Send(packet).postAndCatch()) ci.cancel();
     }
 }

@@ -60,10 +60,13 @@ object Titles: Module(
             setTitle(bearKilled)
         }
 
-        on<TickEvent.Server> {
-
+        // Client tick, so the inventory is read on the game thread.
+        on<TickEvent.End> {
+            // Only after a bow pickup this run; pickupTime starts far in the past, which made this always true.
+            if (pickupTime < 0 || !BossLifecycle.inBoss()) return@on
             // bow disintegrates after 400t so 280t means the player has 6s from the title appearing to shoot which should be plenty
-            if (Timers.timer - pickupTime > 280 && mc.player?.inventory?.contains { it.displayName.string.contains("Spirit Bow")} == true) {
+            if (Timers.timer - pickupTime <= 280) return@on
+            if (mc.player?.inventory?.contains { !it.isEmpty && it.displayName.string.contains("Spirit Bow") } == true) {
                 setTitle(bowDisintegrateWarning)
             }
         }

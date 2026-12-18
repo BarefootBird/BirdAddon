@@ -29,7 +29,6 @@ object Tac: Module(
         timerText()
     }
     private val tacTimer by BooleanSetting("Tac Timer", true, "Timer for tac")
-    private val outsideOfM4 by BooleanSetting("Show Tac Timer out of m4", false, "Shows tac timer outside of m4").withDependency { tacTimer }
     private val prefix by StringSetting("Tac Timer Prefix", "§6Tac: ", desc = "Prefix for the tac timer", placeholder = "§6Tac: ").withDependency { tacTimer }
 
     private val printTacTime by BooleanSetting("Print Tac Time", true, "Print tac time")
@@ -37,7 +36,7 @@ object Tac: Module(
     private val printTacToPartyChat by BooleanSetting("Print Tac to pchat", true, "Prints tac time to party chat")
 
     private fun timerText(): String {
-        if (!BossLifecycle.inBoss() && !outsideOfM4) return ""
+        if (!BossLifecycle.inBoss()) return ""
         if (tacTime >= 0) {
             return "$prefix${(tacTime / 20.0).toFixed(2)}s"
         }

@@ -71,7 +71,10 @@ object Dungeon {
         onReceive<ClientboundSetPlayerTeamPacket> {
             if (floor != null) return@onReceive
             val params = parameters.getOrNull() ?: return@onReceive
+            // Hypixel splits the line between prefix and suffix, with a color code inside the word
+            // (" §7 §cThe Catac" + "§combs §7(F4)"), so join and strip it before looking for it.
             val text = (params.playerPrefix.string + params.playerSuffix.string).noControlCodes
+            if (!text.contains("Catacombs")) return@onReceive
             val name = floorRegex.find(text)?.groupValues?.get(1) ?: return@onReceive
             floor = Floor.entries.find { it.name == name }
         }

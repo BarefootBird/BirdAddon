@@ -29,7 +29,7 @@ object ModuleManager {
         load()
 
         HudElementRegistry.attachElementBefore(VanillaHudElements.SLEEP, Identifier.fromNamespaceAndPath("birdaddon", "hud")) { graphics, _ ->
-            if (mc.level == null || mc.player == null || mc.gui.screen() is HudEditorScreen) return@attachElementBefore
+            if (!M4Gate.open || mc.level == null || mc.player == null || mc.gui.screen() is HudEditorScreen) return@attachElementBefore
             for (hud in huds) if (hud.isEnabled) hud.draw(graphics)
         }
         ClientLifecycleEvents.CLIENT_STOPPING.register { save() }

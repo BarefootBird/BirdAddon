@@ -14,9 +14,13 @@ object EventHooks {
 
         ClientTickEvents.END_LEVEL_TICK.register { level -> TickEvent.End(level).postAndCatch() }
 
-        LevelRenderEvents.COLLECT_SUBMITS.register { context -> RenderExtractEvent(context).postAndCatch() }
+        LevelRenderEvents.COLLECT_SUBMITS.register { context ->
+            if (EventBus.hasListeners(RenderExtractEvent::class.java)) RenderExtractEvent(context).postAndCatch()
+        }
 
         ClientReceiveMessageEvents.ALLOW_GAME.register { message, overlay ->
+            val eventClass = if (overlay) MessageEvent.Overlay::class.java else MessageEvent.Chat::class.java
+            if (!EventBus.hasListeners(eventClass)) return@register true
             val text = message.string.noControlCodes
             if (overlay) !MessageEvent.Overlay(text, message).postAndCatch()
             else !MessageEvent.Chat(text, message).postAndCatch()

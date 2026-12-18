@@ -32,6 +32,7 @@ import com.barefootbird.birdaddon.state.BowTracker
 import com.barefootbird.birdaddon.state.Islands
 import com.barefootbird.birdaddon.state.BearTracker
 import com.barefootbird.birdaddon.state.BossLifecycle
+import com.barefootbird.birdaddon.state.M4Area
 import com.barefootbird.birdaddon.state.ThornClock
 import com.barefootbird.birdaddon.state.Dungeon
 import com.barefootbird.birdaddon.state.Mobs
@@ -61,8 +62,11 @@ object BirdAddon : ClientModInitializer {
         EventHooks.init()
 
         // Register objects to event bus by adding to the list
-        listOf(this, Scheduler, Dungeon, Timers, Mobs, Islands, EventDispatcher, ParticleTrails, BowTracker, KillTracker, BearTracker,
-            BossLifecycle, ThornClock).forEach { EventBus.subscribe(it) }
+        // Always on: needed to notice entering floor 4 (or for commands), so keep these cheap
+        listOf(Scheduler, Dungeon, Islands, ThornClock, M4Area).forEach { EventBus.subscribe(it, alwaysOn = true) }
+        // Only run in the F4/M4 boss and on the practice islands
+        listOf(Timers, Mobs, EventDispatcher, ParticleTrails, BowTracker, KillTracker, BearTracker,
+            BossLifecycle).forEach { EventBus.subscribe(it) }
 
         // Register modules by adding to the list
         ModuleManager.register(
