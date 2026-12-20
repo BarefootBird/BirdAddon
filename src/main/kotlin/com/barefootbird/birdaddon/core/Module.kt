@@ -19,6 +19,10 @@ abstract class Module(
     val name: String,
     val description: String,
     toggled: Boolean = false,
+    /** The config screen panel it's listed in. */
+    val category: Category = Category.GENERAL,
+    /** Older modules whose saved settings this one takes over the first time it loads; see [LegacyModule]. */
+    val legacy: List<LegacyModule> = emptyList(),
 ) {
     /** Settings by name, in declaration order. */
     val settings: LinkedHashMap<String, Setting<*>> = linkedMapOf()
@@ -76,3 +80,15 @@ abstract class Module(
         line()?.let { text(it, 0, 0, color) }
     }
 }
+
+/**
+ * A module that was split up or renamed. When config.json has no entry for the new module yet, its settings are
+ * read from the old module's entry instead: by the same name, or by the old name in [renames] (old to new).
+ * The new module starts enabled if the old one was, and, if [toggle] names one of the old module's on/off
+ * settings, only if that was on too.
+ */
+class LegacyModule(
+    val name: String,
+    val toggle: String? = null,
+    val renames: Map<String, String> = emptyMap(),
+)

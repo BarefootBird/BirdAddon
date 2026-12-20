@@ -4,7 +4,11 @@ import com.barefootbird.birdaddon.commands.debugCommand
 import com.barefootbird.birdaddon.commands.extraStatsCommand
 import com.barefootbird.birdaddon.commands.mainCommand
 import com.barefootbird.birdaddon.commands.waypointCommand
-import com.barefootbird.birdaddon.features.Decoy
+import com.barefootbird.birdaddon.features.BearWaypoint
+import com.barefootbird.birdaddon.features.BowWaypoint
+import com.barefootbird.birdaddon.features.CaveWaypoint
+import com.barefootbird.birdaddon.features.CustomWaypoints
+import com.barefootbird.birdaddon.features.DecoyWaypoint
 import com.barefootbird.birdaddon.features.ExtraStats
 import com.barefootbird.birdaddon.features.HideMessages
 import com.barefootbird.birdaddon.features.Titles
@@ -26,7 +30,6 @@ import com.barefootbird.birdaddon.features.SpiritBear
 import com.barefootbird.birdaddon.features.Tac
 import com.barefootbird.birdaddon.features.ThornStunTimer
 import com.barefootbird.birdaddon.features.Trajectories
-import com.barefootbird.birdaddon.features.Waypoints
 import com.barefootbird.birdaddon.state.BowTracker
 import com.barefootbird.birdaddon.state.Boss
 import com.barefootbird.birdaddon.core.Ping
@@ -35,6 +38,7 @@ import com.barefootbird.birdaddon.state.BearTracker
 import com.barefootbird.birdaddon.state.M4Area
 import com.barefootbird.birdaddon.state.Dungeon
 import com.barefootbird.birdaddon.state.Mobs
+import com.barefootbird.birdaddon.state.DecoySpots
 import com.barefootbird.birdaddon.state.ParticleTrails
 import net.fabricmc.api.ClientModInitializer
 import net.fabricmc.fabric.api.client.command.v2.ClientCommandRegistrationCallback
@@ -62,13 +66,14 @@ object BirdAddon : ClientModInitializer {
         // Always on: needed to notice entering floor 4 (or for commands), so keep these cheap
         listOf(Scheduler, Dungeon, Islands, Boss, M4Area).forEach { EventBus.subscribe(it, alwaysOn = true) }
         // Only run in the F4/M4 boss and on the practice islands
-        listOf(Mobs, ParticleTrails, BowTracker, BearTracker, Ping).forEach { EventBus.subscribe(it) }
+        listOf(Mobs, DecoySpots, ParticleTrails, BowTracker, BearTracker, Ping).forEach { EventBus.subscribe(it) }
 
         // Register modules by adding to the list
         ModuleManager.register(
-            SpiritBear, Highlight, Waypoints, Timer, ThornStunTimer, OverkillDisplay,
-            Titles, MobCounters, Decoy, Tac, HideMessages, ExtraStats, Sounds, RenderOptimizer, Trajectories,
-            Rabbits
+            SpiritBear, Highlight, Timer, ThornStunTimer, OverkillDisplay,
+            Titles, MobCounters, Tac, HideMessages, ExtraStats, Sounds, RenderOptimizer, Trajectories,
+            Rabbits,
+            CustomWaypoints, BearWaypoint, BowWaypoint, DecoyWaypoint, CaveWaypoint,
         )
     }
 }

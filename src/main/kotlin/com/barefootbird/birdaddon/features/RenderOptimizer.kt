@@ -2,7 +2,7 @@ package com.barefootbird.birdaddon.features
 
 import com.barefootbird.birdaddon.state.Boss
 import com.barefootbird.birdaddon.core.events.M4Event
-import com.barefootbird.birdaddon.features.Decoy.npcs
+import com.barefootbird.birdaddon.state.DecoySpots.npcs
 import com.barefootbird.birdaddon.core.settings.BooleanSetting
 import com.barefootbird.birdaddon.core.settings.SelectorSetting
 import com.barefootbird.birdaddon.core.events.RenderExtractEvent

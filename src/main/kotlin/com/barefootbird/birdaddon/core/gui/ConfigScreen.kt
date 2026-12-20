@@ -5,6 +5,7 @@ import net.minecraft.util.FormattedCharSequence
 import com.barefootbird.birdaddon.BirdAddon
 import com.barefootbird.birdaddon.compat.CompatScreen
 import com.barefootbird.birdaddon.compat.extractAt
+import com.barefootbird.birdaddon.core.Category
 import com.barefootbird.birdaddon.core.Color
 import com.barefootbird.birdaddon.core.Module
 import com.barefootbird.birdaddon.core.ModuleManager
@@ -35,9 +36,10 @@ import net.minecraft.client.input.MouseButtonEvent
 import net.minecraft.network.chat.Component
 
 /**
- * BirdAddon's settings screen, laid out like Odin's click GUI: one draggable panel listing every module.
- * Left click a module to toggle it, right click to show its settings. Drag the header to move the panel,
- * right click it to collapse. Typing filters modules by name.
+ * BirdAddon's settings screen, laid out like Odin's click GUI: one draggable panel per [Category], listing its
+ * modules. Left click a module to toggle it, right click to show its settings. Drag a header to move its panel,
+ * right click it to collapse. Clicking a panel brings it to the front. Typing filters modules by name, and hides
+ * panels with none left.
  *
  * Everything is drawn at [Theme.GUI_SCALE] regardless of the video setting, so all coordinates below
  * are in that scaled space ("UI coordinates").
@@ -49,10 +51,27 @@ class ConfigScreen : CompatScreen(Component.literal("BirdAddon")) {
         fun contains(uy: Double) = uy >= y && uy < y + height && uy >= clipTop && uy < clipBottom
     }
 
-    private var entries = emptyList<Entry>()
-    private var scroll = 0
-    private var contentTop = 0
-    private var contentBottom = 0
+    /** A panel: one category's modules, where it is on screen and how far it's scrolled. */
+    private inner class Panel(val category: Category) {
+        val state: PanelState get() = panelStates.getValue(category)
+        val anim = Anim(200f, state.extended)
+        var entries = emptyList<Entry>()
+        var scroll = 0
+        var contentTop = 0
+        var contentBottom = 0
+        val x get() = state.x
+        val right get() = state.x + Theme.ROW_WIDTH
+
+        fun contains(ux: Double, uy: Double) = ux >= x && ux < right && uy >= state.y && uy < contentBottom + Theme.CAP
+    }
+
+    /** What to show next to the row under the mouse. */
+    private class Tooltip(val key: Any, val text: String, val right: Int, val y: Int)
+
+    /** In drawing order: the last one is on top. */
+    private val panels = Category.entries.map { Panel(it) }.toMutableList()
+    /** The panels drawn this frame: all of them, unless the search leaves some empty. */
+    private var shown = emptyList<Panel>()
 
     private val expanded = mutableSetOf<Module>()
     private val expandedColors = mutableSetOf<ColorSetting>()
@@ -61,7 +80,6 @@ class ConfigScreen : CompatScreen(Component.literal("BirdAddon")) {
     private val toggleAnims = HashMap<Any, Anim>()
     private val hoverAnims = HashMap<Any, Anim>()
     private val expandAnims = HashMap<Module, Anim>()
-    private val panelAnim = Anim(200f, extended)
 
     /** Called with the mouse position (UI coordinates) while something is being dragged. */
     private var dragging: ((Double, Double) -> Unit)? = null
@@ -109,20 +127,21 @@ class ConfigScreen : CompatScreen(Component.literal("BirdAddon")) {
         else -> Theme.ROW_HEIGHT
     }
 
-    private fun visibleModules(): List<Module> {
+    private fun visibleModules(category: Category): List<Module> {
         val filter = search.value
         return ModuleManager.modules
-            .filter { it.name.contains(filter, ignoreCase = true) }
+            .filter { it.category == category && it.name.contains(filter, ignoreCase = true) }
             .sortedByDescending { font.width(it.name) }
     }
 
-    private fun layout(): List<Entry> {
-        contentTop = panelY + Theme.ROW_HEIGHT
+    private fun layout(panel: Panel): List<Entry> {
+        val contentTop = panel.state.y + Theme.ROW_HEIGHT
+        panel.contentTop = contentTop
         val maxBottom = uiHeight - Theme.CAP - 4
         val list = mutableListOf<Entry>()
 
         // Lay everything out from the top first, so the scroll range is known.
-        val modules = visibleModules()
+        val modules = visibleModules(panel.category)
         val blocks = modules.map { module ->
             val settings = module.settings.values.filter { it.isVisible }
             val full = settings.sumOf { heightOf(it) }
@@ -131,12 +150,13 @@ class ConfigScreen : CompatScreen(Component.literal("BirdAddon")) {
         }
         val total = blocks.sumOf { Theme.ROW_HEIGHT + it.third }
         val available = (maxBottom - contentTop).coerceAtLeast(0)
-        scroll = scroll.coerceIn(0, (total - available).coerceAtLeast(0))
+        panel.scroll = panel.scroll.coerceIn(0, (total - available).coerceAtLeast(0))
 
-        val shownHeight = (minOf(total, available) * panelAnim.update(extended)).toInt()
-        contentBottom = contentTop + shownHeight
+        val shownHeight = (minOf(total, available) * panel.anim.update(panel.state.extended)).toInt()
+        val contentBottom = contentTop + shownHeight
+        panel.contentBottom = contentBottom
 
-        var y = contentTop - scroll
+        var y = contentTop - panel.scroll
         for ((module, settings, shown) in blocks) {
             list += Entry(module, null, y, Theme.ROW_HEIGHT, contentTop, contentBottom)
             y += Theme.ROW_HEIGHT
@@ -163,50 +183,19 @@ class ConfigScreen : CompatScreen(Component.literal("BirdAddon")) {
         graphics.pose().pushMatrix()
         graphics.pose().scale(scale, scale)
 
-        clampPanel()
-        entries = layout()
-        val x = panelX
-        val right = x + Theme.ROW_WIDTH
-        val capBottom = contentBottom + Theme.CAP
-        var tooltip: Pair<Any, Pair<String, Int>>? = null
+        for (panel in panels.sortedBy { it.category.ordinal }) place(panel)
+        shown = panels.filter { search.value.isEmpty() || visibleModules(it.category).isNotEmpty() }
+        for (panel in shown) panel.entries = layout(panel)
+        val top = if (dragging == null) panelAt(ux, uy) else null
 
-        graphics.roundedShadow(x, panelY, right, capBottom, Theme.shadow, 12f, Corners(Theme.RADIUS))
-
-        // Header
-        graphics.roundedRect(x, panelY, right, contentTop, Theme.background, Corners.top(Theme.RADIUS))
-        graphics.textCentered("§lBird Addon", x, panelY, right, contentTop)
-
-        // Modules and settings
+        var tooltip: Tooltip? = null
         var editingShown = false
-        graphics.enableScissorOutward(x, contentTop, right, contentBottom)
-        for (entry in entries) {
-            if (entry.y + entry.height <= entry.clipTop || entry.y >= entry.clipBottom) continue
-            val hovered = dragging == null && ux >= x && ux < right && entry.contains(uy)
-            val setting = entry.setting
-            if (setting == null) {
-                drawModule(graphics, entry, hovered)
-                if (hovered) tooltip = entry.module to (entry.module.description to entry.y)
-                continue
-            }
-            graphics.enableScissorOutward(x, entry.clipTop, right, entry.clipBottom)
-            graphics.fill(x, entry.y, right, entry.y + entry.height, Theme.background)
-            drawSetting(graphics, setting, x, entry.y, ux, uy)
-            graphics.disableScissor()
-            if (hovered && setting.description.isNotEmpty()) tooltip = setting to (setting.description to entry.y)
-            if (setting === editing) editingShown = true
+        for (panel in shown) {
+            val (panelTooltip, showsEditing) = drawPanel(graphics, panel, panel === top, ux, uy, a)
+            if (panelTooltip != null) tooltip = panelTooltip
+            if (showsEditing) editingShown = true
         }
-        editBox?.let { box ->
-            graphics.enableScissorOutward(x, contentTop, right, contentBottom)
-            box.extractAt(graphics, ux.toInt(), uy.toInt(), a)
-            graphics.disableScissor()
-        }
-        graphics.disableScissor()
         if (editBox != null && !editingShown) closeEditBox()
-
-        // Bottom cap: accent when the last module is on and its settings are closed, like Odin.
-        val last = entries.lastOrNull { it.setting == null }?.module
-        val accented = extended && last?.enabled == true && last !in expanded
-        graphics.roundedRect(x, contentBottom, right, capBottom, if (accented) Theme.accent else Theme.background, Corners.bottom(Theme.RADIUS))
 
         drawSearch(graphics, ux, uy, a)
         drawHudButton(graphics, ux, uy)
@@ -214,7 +203,7 @@ class ConfigScreen : CompatScreen(Component.literal("BirdAddon")) {
         graphics.pose().popMatrix()
 
         // Tooltip, after a short rest on the same row
-        val key = tooltip?.first
+        val key = tooltip?.key
         if (key != tooltipKey) {
             tooltipKey = key
             tooltipSince = System.currentTimeMillis()
@@ -223,14 +212,65 @@ class ConfigScreen : CompatScreen(Component.literal("BirdAddon")) {
             graphics.nextStratum()
             graphics.pose().pushMatrix()
             graphics.pose().scale(scale, scale)
-            drawTooltip(graphics, tooltip.second.first, right, tooltip.second.second)
+            drawTooltip(graphics, tooltip.text, tooltip.right, tooltip.y)
             graphics.pose().popMatrix()
         }
     }
 
-    private fun drawModule(graphics: GuiGraphicsExtractor, entry: Entry, hovered: Boolean) {
+    /** The panel on top at this point, if any. */
+    private fun panelAt(ux: Double, uy: Double): Panel? = shown.lastOrNull { it.contains(ux, uy) }
+
+    /** Draws [panel]; returns the tooltip for the row under the mouse, and whether the edit box's setting is in it. */
+    private fun drawPanel(graphics: GuiGraphicsExtractor, panel: Panel, onTop: Boolean, ux: Double, uy: Double, a: Float): Pair<Tooltip?, Boolean> {
+        val x = panel.x
+        val right = panel.right
+        val panelY = panel.state.y
+        val contentTop = panel.contentTop
+        val contentBottom = panel.contentBottom
+        val capBottom = contentBottom + Theme.CAP
+        var tooltip: Tooltip? = null
+
+        graphics.roundedShadow(x, panelY, right, capBottom, Theme.shadow, 12f, Corners(Theme.RADIUS))
+
+        // Header
+        graphics.roundedRect(x, panelY, right, contentTop, Theme.background, Corners.top(Theme.RADIUS))
+        graphics.textCentered("§l${panel.category.title}", x, panelY, right, contentTop)
+
+        // Modules and settings
+        var editingShown = false
+        graphics.enableScissorOutward(x, contentTop, right, contentBottom)
+        for (entry in panel.entries) {
+            if (entry.y + entry.height <= entry.clipTop || entry.y >= entry.clipBottom) continue
+            val hovered = onTop && ux >= x && ux < right && entry.contains(uy)
+            val setting = entry.setting
+            if (setting == null) {
+                drawModule(graphics, entry, hovered, x)
+                if (hovered) tooltip = Tooltip(entry.module, entry.module.description, right, entry.y)
+                continue
+            }
+            graphics.enableScissorOutward(x, entry.clipTop, right, entry.clipBottom)
+            graphics.fill(x, entry.y, right, entry.y + entry.height, Theme.background)
+            drawSetting(graphics, setting, x, entry.y, ux, uy)
+            graphics.disableScissor()
+            if (hovered && setting.description.isNotEmpty()) tooltip = Tooltip(setting, setting.description, right, entry.y)
+            if (setting === editing) editingShown = true
+        }
+        if (editingShown) editBox?.let { box ->
+            graphics.enableScissorOutward(x, contentTop, right, contentBottom)
+            box.extractAt(graphics, ux.toInt(), uy.toInt(), a)
+            graphics.disableScissor()
+        }
+        graphics.disableScissor()
+
+        // Bottom cap: accent when the last module is on and its settings are closed, like Odin.
+        val last = panel.entries.lastOrNull { it.setting == null }?.module
+        val accented = panel.state.extended && last?.enabled == true && last !in expanded
+        graphics.roundedRect(x, contentBottom, right, capBottom, if (accented) Theme.accent else Theme.background, Corners.bottom(Theme.RADIUS))
+        return tooltip to editingShown
+    }
+
+    private fun drawModule(graphics: GuiGraphicsExtractor, entry: Entry, hovered: Boolean, x: Int) {
         val module = entry.module
-        val x = panelX
         val toggled = toggleAnims.getOrPut(module) { Anim(200f, module.enabled) }.update(module.enabled)
         val hover = hoverAnims.getOrPut(module) { Anim(150f) }.update(hovered)
         var color = Theme.blend(Theme.background, Theme.accent, toggled)
@@ -430,25 +470,28 @@ class ConfigScreen : CompatScreen(Component.literal("BirdAddon")) {
             return true
         }
 
-        val x = panelX
-        if (ux < x || ux >= x + Theme.ROW_WIDTH) return super.mouseClicked(event, doubleClick)
+        val panel = panelAt(ux, uy) ?: return super.mouseClicked(event, doubleClick)
+        panels.remove(panel)
+        panels.add(panel)
+        val state = panel.state
+        val x = panel.x
 
         // Header: drag to move, right click to collapse
-        if (uy >= panelY && uy < contentTop) {
-            if (rightClick) extended = !extended
+        if (uy >= state.y && uy < panel.contentTop) {
+            if (rightClick) state.extended = !state.extended
             if (left) {
-                val grabX = ux - panelX
-                val grabY = uy - panelY
+                val grabX = ux - state.x
+                val grabY = uy - state.y
                 dragging = { mx, my ->
-                    panelX = (mx - grabX).toInt()
-                    panelY = (my - grabY).toInt()
-                    clampPanel()
+                    state.x = (mx - grabX).toInt()
+                    state.y = (my - grabY).toInt()
+                    clamp(state)
                 }
             }
             return true
         }
 
-        val entry = entries.firstOrNull { it.contains(uy) } ?: return super.mouseClicked(event, doubleClick)
+        val entry = panel.entries.firstOrNull { it.contains(uy) } ?: return super.mouseClicked(event, doubleClick)
         val setting = entry.setting
         if (setting == null) {
             if (left) entry.module.toggle()
@@ -551,8 +594,8 @@ class ConfigScreen : CompatScreen(Component.literal("BirdAddon")) {
     }
 
     override fun mouseScrolled(x: Double, y: Double, scrollX: Double, scrollY: Double): Boolean {
-        val ux = x / scale
-        if (ux >= panelX && ux < panelX + Theme.ROW_WIDTH && extended) scroll -= (scrollY * SCROLL_STEP).toInt()
+        val panel = panelAt(x / scale, y / scale) ?: return true
+        if (panel.state.extended) panel.scroll -= (scrollY * SCROLL_STEP).toInt()
         return true
     }
 
@@ -568,7 +611,7 @@ class ConfigScreen : CompatScreen(Component.literal("BirdAddon")) {
 
     override fun charTyped(event: CharacterEvent): Boolean {
         val box = editBox ?: search
-        if (box === search) scroll = 0
+        if (box === search) panels.forEach { it.scroll = 0 }
         return box.charTyped(event)
     }
 
@@ -601,10 +644,28 @@ class ConfigScreen : CompatScreen(Component.literal("BirdAddon")) {
         editing = null
     }
 
-    private fun clampPanel() {
-        if (panelX < 0) panelX = (uiWidth - Theme.ROW_WIDTH) / 2
-        panelX = panelX.coerceIn(0, (uiWidth - Theme.ROW_WIDTH).coerceAtLeast(0))
-        panelY = panelY.coerceIn(0, (uiHeight - Theme.ROW_HEIGHT).coerceAtLeast(0))
+    /**
+     * Gives a panel that has never been placed a spot: the first is centred, and each one after goes to the right
+     * of the one before, or to its left if there's no room. Then keeps it on screen.
+     */
+    private fun place(panel: Panel) {
+        val state = panel.state
+        if (state.x < 0) {
+            val previous = Category.entries.getOrNull(panel.category.ordinal - 1)?.let { panelStates.getValue(it) }
+            if (previous == null || previous.x < 0) {
+                state.x = (uiWidth - Theme.ROW_WIDTH) / 2
+            } else {
+                val rightOf = previous.x + Theme.ROW_WIDTH + PANEL_GAP
+                state.x = if (rightOf + Theme.ROW_WIDTH <= uiWidth) rightOf else previous.x - Theme.ROW_WIDTH - PANEL_GAP
+                state.y = previous.y
+            }
+        }
+        clamp(state)
+    }
+
+    private fun clamp(state: PanelState) {
+        state.x = state.x.coerceIn(0, (uiWidth - Theme.ROW_WIDTH).coerceAtLeast(0))
+        state.y = state.y.coerceIn(0, (uiHeight - Theme.ROW_HEIGHT).coerceAtLeast(0))
     }
 
     private operator fun IntArray.component4() = this[3]
@@ -625,32 +686,47 @@ class ConfigScreen : CompatScreen(Component.literal("BirdAddon")) {
         const val ALPHA = 0xFF shl 24
         const val BLACK = 0xFF000000.toInt()
 
-        // Panel position and collapsed state, kept between opens and saved to gui.json.
-        var panelX = -1 // centered until moved
-        var panelY = 10
-        var extended = true
+        const val PANEL_GAP = 10
+
+        /** Where a panel is and whether it's open, kept between opens and saved to gui.json. x is -1 until placed. */
+        class PanelState(var x: Int = -1, var y: Int = 10, var extended: Boolean = true)
+
+        val panelStates: Map<Category, PanelState> = Category.entries.associateWith { PanelState() }
 
         private val stateFile get() = ModConfig.file("gui.json")
 
+        /** gui.json: `{"panels": {"GENERAL": {"x", "y", "extended"}, ...}}`. Older files had one panel's x, y, extended at the top. */
         init {
             runCatching {
                 val file = stateFile
                 if (file.isFile) {
                     val json = JsonParser.parseString(file.readText()).asJsonObject
-                    panelX = json.get("x")?.asInt ?: panelX
-                    panelY = json.get("y")?.asInt ?: panelY
-                    extended = json.get("extended")?.asBoolean ?: extended
+                    val saved = json.getAsJsonObject("panels")
+                    if (saved == null) {
+                        read(panelStates.getValue(Category.GENERAL), json)
+                    } else {
+                        for ((category, state) in panelStates) saved.getAsJsonObject(category.name)?.let { read(state, it) }
+                    }
                 }
             }.onFailure { BirdAddon.logger.error("Failed to read gui.json", it) }
         }
 
+        private fun read(state: PanelState, json: JsonObject) {
+            state.x = json.get("x")?.asInt ?: state.x
+            state.y = json.get("y")?.asInt ?: state.y
+            state.extended = json.get("extended")?.asBoolean ?: state.extended
+        }
+
         fun saveState() {
-            val json = JsonObject().apply {
-                addProperty("x", panelX)
-                addProperty("y", panelY)
-                addProperty("extended", extended)
+            val saved = JsonObject()
+            for ((category, state) in panelStates) {
+                saved.add(category.name, JsonObject().apply {
+                    addProperty("x", state.x)
+                    addProperty("y", state.y)
+                    addProperty("extended", state.extended)
+                })
             }
-            ModConfig.writeAtomically(stateFile, json.toString())
+            ModConfig.writeAtomically(stateFile, JsonObject().apply { add("panels", saved) }.toString())
         }
     }
 }

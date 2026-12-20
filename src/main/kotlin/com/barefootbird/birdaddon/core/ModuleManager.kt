@@ -47,23 +47,47 @@ object ModuleManager {
         } catch (e: Exception) {
             return BirdAddon.logger.error("Failed to read $file", e)
         }
+        load(array)
+    }
 
-        val byName = modules.associateBy { it.name.lowercase() }
+    /** Applies saved modules, as read from config.json, to the registered modules. */
+    internal fun load(array: JsonArray) {
+        val saved = HashMap<String, JsonObject>()
         for (element in array) {
+            val obj = element.takeIf { it.isJsonObject }?.asJsonObject ?: continue
+            val name = runCatching { obj.get("name").asString }.getOrNull() ?: continue
+            saved[name.lowercase()] = obj
+        }
+
+        for (module in modules) {
             try {
-                val obj = element.asJsonObject
-                val module = byName[obj.get("name").asString.lowercase()] ?: continue
-                obj.getAsJsonObject("settings")?.entrySet()?.forEach { (key, value) ->
-                    val setting = module.settings[key] ?: return@forEach
-                    runCatching { setting.read(value) }
-                        .onFailure { BirdAddon.logger.error("Failed to load setting '$key' of ${module.name}", it) }
+                val own = saved[module.name.lowercase()]
+                if (own != null) {
+                    apply(module, own, emptyMap(), toggleOn = true)
+                    continue
                 }
-                val enabled = obj.get("enabled")?.asBoolean ?: false
-                if (enabled != module.enabled) module.toggle()
+                // Not saved under its own name yet: take over from the modules it replaced, if any were saved.
+                for (legacy in module.legacy) {
+                    val old = saved[legacy.name.lowercase()] ?: continue
+                    val toggleOn = legacy.toggle == null ||
+                        runCatching { old.getAsJsonObject("settings")?.get(legacy.toggle)?.asBoolean }.getOrNull() != false
+                    apply(module, old, legacy.renames, toggleOn)
+                    break
+                }
             } catch (e: Exception) {
-                BirdAddon.logger.error("Failed to load a module from $file", e)
+                BirdAddon.logger.error("Failed to load ${module.name} from config.json", e)
             }
         }
+    }
+
+    private fun apply(module: Module, obj: JsonObject, renames: Map<String, String>, toggleOn: Boolean) {
+        obj.getAsJsonObject("settings")?.entrySet()?.forEach { (key, value) ->
+            val setting = module.settings[renames[key] ?: key] ?: return@forEach
+            runCatching { setting.read(value) }
+                .onFailure { BirdAddon.logger.error("Failed to load setting '$key' of ${module.name}", it) }
+        }
+        val enabled = (obj.get("enabled")?.asBoolean ?: false) && toggleOn
+        if (enabled != module.enabled) module.toggle()
     }
 
     fun save() {

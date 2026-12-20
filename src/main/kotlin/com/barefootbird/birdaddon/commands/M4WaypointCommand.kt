@@ -1,9 +1,9 @@
 package com.barefootbird.birdaddon.commands
 
-import com.barefootbird.birdaddon.features.Waypoints.addWaypoint
-import com.barefootbird.birdaddon.features.Waypoints.exportWaypoints
-import com.barefootbird.birdaddon.features.Waypoints.importWaypoints
-import com.barefootbird.birdaddon.features.Waypoints.removeWaypoint
+import com.barefootbird.birdaddon.features.CustomWaypoints.addWaypoint
+import com.barefootbird.birdaddon.features.CustomWaypoints.exportWaypoints
+import com.barefootbird.birdaddon.features.CustomWaypoints.importWaypoints
+import com.barefootbird.birdaddon.features.CustomWaypoints.removeWaypoint
 import com.barefootbird.birdaddon.core.modMessage
 import com.github.stivais.commodore.Commodore
 import com.barefootbird.birdaddon.core.mc
