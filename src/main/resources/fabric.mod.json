@@ -20,6 +20,10 @@
   "mixins": [
     "birdaddon.mixins.json"
   ],
+  "breaks": {
+    "adm": "*",
+    "engineerclient": "*"
+  },
   "depends": {
     "fabricloader": ">=${loader_version}",
     "fabric-api": ">=${fabric_api_version}",
