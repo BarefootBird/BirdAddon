@@ -3,6 +3,8 @@ package com.barefootbird.birdaddon.core.gui
 import net.minecraft.network.chat.Style
 import net.minecraft.util.FormattedCharSequence
 import com.barefootbird.birdaddon.BirdAddon
+import com.barefootbird.birdaddon.compat.CompatScreen
+import com.barefootbird.birdaddon.compat.extractAt
 import com.barefootbird.birdaddon.core.Color
 import com.barefootbird.birdaddon.core.Module
 import com.barefootbird.birdaddon.core.ModuleManager
@@ -27,7 +29,6 @@ import com.google.gson.JsonParser
 import com.mojang.blaze3d.platform.InputConstants
 import net.minecraft.client.gui.GuiGraphicsExtractor
 import net.minecraft.client.gui.components.EditBox
-import net.minecraft.client.gui.screens.Screen
 import net.minecraft.client.input.CharacterEvent
 import net.minecraft.client.input.KeyEvent
 import net.minecraft.client.input.MouseButtonEvent
@@ -41,7 +42,7 @@ import net.minecraft.network.chat.Component
  * Everything is drawn at [Theme.GUI_SCALE] regardless of the video setting, so all coordinates below
  * are in that scaled space ("UI coordinates").
  */
-class ConfigScreen : Screen(Component.literal("BirdAddon")) {
+class ConfigScreen : CompatScreen(Component.literal("BirdAddon")) {
 
     /** One row of the panel: a module header, or one of its settings. */
     private class Entry(val module: Module, val setting: Setting<*>?, val y: Int, val height: Int, val clipTop: Int, val clipBottom: Int) {
@@ -154,8 +155,8 @@ class ConfigScreen : Screen(Component.literal("BirdAddon")) {
 
     // ---- Rendering ----
 
-    override fun extractRenderState(graphics: GuiGraphicsExtractor, mouseX: Int, mouseY: Int, a: Float) {
-        super.extractRenderState(graphics, mouseX, mouseY, a)
+    override fun extract(graphics: GuiGraphicsExtractor, mouseX: Int, mouseY: Int, a: Float) {
+        super.extract(graphics, mouseX, mouseY, a)
         val ux = mouseX / scale.toDouble()
         val uy = mouseY / scale.toDouble()
 
@@ -196,7 +197,7 @@ class ConfigScreen : Screen(Component.literal("BirdAddon")) {
         }
         editBox?.let { box ->
             graphics.enableScissorOutward(x, contentTop, right, contentBottom)
-            box.extractRenderState(graphics, ux.toInt(), uy.toInt(), a)
+            box.extractAt(graphics, ux.toInt(), uy.toInt(), a)
             graphics.disableScissor()
         }
         graphics.disableScissor()
@@ -385,7 +386,7 @@ class ConfigScreen : Screen(Component.literal("BirdAddon")) {
         search.setX(sx + 4)
         search.setY(sy + 6)
         search.setFocused(editBox == null)
-        search.extractRenderState(graphics, ux.toInt(), uy.toInt(), a)
+        search.extractAt(graphics, ux.toInt(), uy.toInt(), a)
     }
 
     private val hudButton get() = intArrayOf((uiWidth - SEARCH_WIDTH) / 2, uiHeight - SEARCH_BOTTOM_MARGIN + SEARCH_HEIGHT + 4, SEARCH_WIDTH, 17)

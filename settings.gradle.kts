@@ -7,12 +7,13 @@ pluginManagement {
         maven("https://maven.fabricmc.net/")
         maven("https://jitpack.io")
     }
+}
 
-    val loom_version: String by settings
-    val kotlin_version: String by settings
+// One subproject per supported Minecraft version. Each one builds the shared code in
+// src/ with the versions from its own versions/<mc>/gradle.properties.
+val minecraftVersions = listOf("26.3", "26.4.1")
 
-    plugins {
-        id("fabric-loom") version loom_version
-        kotlin("jvm") version kotlin_version
-    }
+for (mc in minecraftVersions) {
+    include(mc)
+    project(":$mc").projectDir = file("versions/$mc")
 }

@@ -1,5 +1,6 @@
 package com.barefootbird.birdaddon.core.gui
 
+import com.barefootbird.birdaddon.compat.CompatScreen
 import com.barefootbird.birdaddon.core.ModuleManager
 import com.barefootbird.birdaddon.core.hud.HudElement
 import com.barefootbird.birdaddon.core.hud.HudSetting
@@ -16,7 +17,7 @@ import kotlin.math.sign
  * Lets the player drag and resize HUD elements. Elements snap to screen edges and to each other;
  * hold Shift to place freely.
  */
-class HudEditorScreen(private val parent: Screen?) : Screen(Component.literal("BirdAddon HUD Editor")) {
+class HudEditorScreen(private val parent: Screen?) : CompatScreen(Component.literal("BirdAddon HUD Editor")) {
 
     private var dragging: HudSetting? = null
     private var grabX = 0
@@ -29,12 +30,12 @@ class HudEditorScreen(private val parent: Screen?) : Screen(Component.literal("B
 
     override fun isPauseScreen() = false
 
-    override fun extractBackground(graphics: GuiGraphicsExtractor, mouseX: Int, mouseY: Int, a: Float) {
+    override fun extractBackdrop(graphics: GuiGraphicsExtractor, mouseX: Int, mouseY: Int, a: Float) {
         graphics.fill(0, 0, width, height, 0x40000000)
     }
 
-    override fun extractRenderState(graphics: GuiGraphicsExtractor, mouseX: Int, mouseY: Int, a: Float) {
-        super.extractRenderState(graphics, mouseX, mouseY, a)
+    override fun extract(graphics: GuiGraphicsExtractor, mouseX: Int, mouseY: Int, a: Float) {
+        super.extract(graphics, mouseX, mouseY, a)
         val huds = visible
         val hovered = dragging ?: hoveredAt(mouseX.toDouble(), mouseY.toDouble())
 

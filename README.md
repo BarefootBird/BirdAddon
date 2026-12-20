@@ -66,6 +66,17 @@ When updating from a version that needed Odin, your settings, waypoints and pers
 
 ---
 
+## Building
+
+One build covers every supported Minecraft version (26.3 and 26.4.1):
+
+- `./gradlew build` builds them all
+- `./gradlew :26.3:build` or `./gradlew :26.4.1:build` builds just one
+
+The jars go in `build/libs/`.
+
+The code in `src/` is shared by every version. Each `versions/<minecraft version>/` folder holds that version's dependency versions (`gradle.properties`) and the few source files that differ between Minecraft versions, like `compat/Compat.kt`. Each version folder must declare the same names, so the shared code compiles against all of them.
+
 ## Credits
 
 A lot of code is adapted from [Odin](https://github.com/odtheking/Odin), used under the BSD 3-Clause License.

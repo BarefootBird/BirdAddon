@@ -1,17 +1,11 @@
 // Adapted from Odin (https://github.com/odtheking/Odin), BSD 3-Clause License.
 package com.barefootbird.birdaddon.core.render
 
-import com.mojang.blaze3d.vertex.DefaultVertexFormat
 import com.mojang.blaze3d.vertex.VertexConsumer
-import com.mojang.renderpearl.api.GpuFormat
-import com.mojang.renderpearl.api.pipeline.RenderPipeline
-import com.mojang.renderpearl.api.vertex.VertexFormat
 import net.minecraft.client.gui.GuiGraphicsExtractor
 import net.minecraft.client.gui.navigation.ScreenRectangle
 import net.minecraft.client.gui.render.TextureSetup
-import net.minecraft.client.renderer.RenderPipelines
 import net.minecraft.client.renderer.state.gui.GuiElementRenderState
-import net.minecraft.resources.Identifier
 import org.joml.Matrix3x2f
 import org.joml.Matrix3x2fc
 import org.joml.Vector2f
@@ -87,26 +81,8 @@ object RoundedRectRenderer {
     private const val MAX_RADIUS = 255f / RADIUS_SCALE
     private const val ALPHA_MASK = 0xFF shl 24
 
-    private val FORMAT: VertexFormat = VertexFormat.builder(0)
-        .addAttribute(DefaultVertexFormat.POSITION_SEMANTIC_NAME, GpuFormat.RGB32_FLOAT)
-        .addAttribute(DefaultVertexFormat.COLOR_SEMANTIC_NAME, GpuFormat.RGBA8_UNORM)
-        .addAttribute(DefaultVertexFormat.UV0_SEMANTIC_NAME, GpuFormat.RG32_FLOAT)
-        .addAttribute(DefaultVertexFormat.UV1_SEMANTIC_NAME, GpuFormat.RG16_SINT)
-        .addAttribute(DefaultVertexFormat.UV2_SEMANTIC_NAME, GpuFormat.RG16_SINT)
-        .addAttribute(DefaultVertexFormat.LINE_WIDTH_SEMANTIC_NAME, GpuFormat.R32_FLOAT)
-        .build()
-
-    private val PIPELINE_ROUND_RECT = pipeline("round_rect")
-    private val PIPELINE_ROUND_RECT_SHADOW = pipeline("round_rect_shadow")
-
-    private fun pipeline(name: String): RenderPipeline = RenderPipelines.register(
-        RenderPipeline.builder(RenderPipelines.GUI_SNIPPET)
-            .withLocation(Identifier.fromNamespaceAndPath("birdaddon", "pipeline/$name"))
-            .withFragmentShader(Identifier.fromNamespaceAndPath("birdaddon", "core/$name"))
-            .withVertexShader(Identifier.fromNamespaceAndPath("birdaddon", "core/round_rect"))
-            .withVertexBinding(0, FORMAT)
-            .build()
-    )
+    private val PIPELINE_ROUND_RECT = RoundRectPipelines.ROUND_RECT
+    private val PIPELINE_ROUND_RECT_SHADOW = RoundRectPipelines.ROUND_RECT_SHADOW
 
     /** Registers the pipelines. Call during mod initialization. */
     fun init() = Unit
@@ -131,7 +107,7 @@ object RoundedRectRenderer {
         x0: Float, y0: Float, x1: Float, y1: Float,
         topLeftColor: Int, topRightColor: Int, bottomRightColor: Int, bottomLeftColor: Int,
         corners: Corners, edgeWidth: Float, padding: Float,
-        pipeline: RenderPipeline, clip: ScreenRectangle?,
+        pipeline: RoundRectPipeline, clip: ScreenRectangle?,
     ) {
         if ((topLeftColor or topRightColor or bottomRightColor or bottomLeftColor) and ALPHA_MASK == 0) return
 
@@ -208,7 +184,7 @@ object RoundedRectRenderer {
         private val packedHalfWidth: Int, private val packedHalfHeight: Int,
         private val packedRadiiTop: Int, private val packedRadiiBottom: Int,
         private val edgeWidth: Float,
-        private val pipeline: RenderPipeline,
+        private val pipeline: RoundRectPipeline,
         private val scissorArea: ScreenRectangle?,
         private val bounds: ScreenRectangle?,
     ) : GuiElementRenderState {

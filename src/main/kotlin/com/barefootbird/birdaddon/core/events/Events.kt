@@ -1,7 +1,7 @@
 package com.barefootbird.birdaddon.core.events
 
 import net.minecraft.world.entity.Entity
-import net.fabricmc.fabric.api.client.rendering.v1.level.LevelRenderContext
+import com.barefootbird.birdaddon.compat.LevelSubmitContext
 import net.minecraft.client.multiplayer.ClientLevel
 import net.minecraft.core.BlockPos
 import net.minecraft.network.chat.Component
@@ -47,4 +47,4 @@ interface EntityEvent : Event {
 
 class BlockUpdateEvent(val pos: BlockPos, val old: BlockState, val updated: BlockState) : Event
 
-class RenderExtractEvent(val context: LevelRenderContext) : Event
+class RenderExtractEvent(val context: LevelSubmitContext) : Event
