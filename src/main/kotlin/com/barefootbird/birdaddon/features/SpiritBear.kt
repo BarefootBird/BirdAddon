@@ -32,9 +32,9 @@ object SpiritBear: Module(
     private val hud by TextHUD(name, "Displays the current state of Spirit Bear in the HUD.", true, example = { parseTemplate(killPhaseText, 1, "§c1.55s", 0, 30) }) {
         timerText()
     }
-    val experimental by BooleanSetting("Experimental Bear Timer", false,"More accurate timer, but sometimes its really wrong")
-    val experimentalRender by BooleanSetting("Render Experimental Prediction", false, "Renders the particle predictions used in the experimental timer").withDependency { experimental }
-    val interpolation by BooleanSetting("Smooth Line", false, "Makes the progress of the line smooth").withDependency { experimentalRender }
+    val particleTimer by BooleanSetting("Particle Bear Timer", true, "Times the spawn and finds the bear spot from the bear's particle trail. Falls back to a 3.5s countdown until the trail has been seen")
+    val particleRender by BooleanSetting("Render Particle Prediction", false, "Draws the straight part of the trail, filling in as the bear gets closer to spawning").withDependency { particleTimer }
+    val interpolation by BooleanSetting("Smooth Line", false, "Makes the progress of the line smooth").withDependency { particleRender }
 
     private val splitsHud by HUD("Spirit Bear Splits", "Displays Spirit Bear split times in the HUD.", true, example = { drawLines(exampleSplitLines()) }) {
         drawLines(splitLines())
@@ -312,16 +312,13 @@ object SpiritBear: Module(
         }
 
         on<RenderExtractEvent> {
-            if (!experimentalRender || !Boss.inBoss()) return@on
+            if (!particleRender || !particleTimer || !Boss.inBoss() || !BearTracker.spawning()) return@on
 
-            val predictions = ParticleTrails.predictions
-            if (predictions.size < 2) return@on
-
-            val remaining = ParticleTrails.predictionsRemaining
-            if (remaining < 0) return@on
-
-            val total = predictions.size
-            val targetProgress = ((total - remaining).toDouble() / total).coerceIn(0.0, 1.0)
+            val lock = ParticleTrails.lock ?: return@on
+            val total = lock.spawnTick - lock.startTick
+            if (total <= 0) return@on
+            // A lock found from the curve starts at the curve's end, a few ticks ahead, so the line waits there.
+            val targetProgress = ((Boss.ticks - lock.startTick).toDouble() / total).coerceIn(0.0, 1.0)
 
             val now = System.nanoTime()
             val dt = if (lastFrameNanos == 0L) 0.0
@@ -337,8 +334,8 @@ object SpiritBear: Module(
                 targetProgress
             }
 
-            val start = predictions.first().pos
-            val end = predictions.last().pos
+            val start = lock.start
+            val end = lock.end
             val split = start.add(end.subtract(start).scale(progress))
 
             drawLine(listOf(start, split), Colors.MINECRAFT_LIGHT_PURPLE, false, 10f)

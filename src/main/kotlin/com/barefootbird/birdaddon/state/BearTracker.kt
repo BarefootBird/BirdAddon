@@ -110,15 +110,13 @@ object BearTracker {
 
         on<TickEvent.Server> {
             if (!Boss.running || !spawning()) return@on
-            if (SpiritBear.experimental && ParticleTrails.predictionsRemaining > 0) {
-                bearTimer = ParticleTrails.predictionsRemaining - 1
+            // Counting down to the tick the trail gives beats re-syncing on later particles, which come late or bunched.
+            val lock = ParticleTrails.lock
+            if (SpiritBear.particleTimer && lock != null) {
+                bearTimer = (lock.spawnTick - Boss.ticks).coerceAtLeast(0)
             } else {
                 bearTimer--
             }
-            if (!ParticleTrails.particleAddedThisTick && ParticleTrails.predictionsRemaining > -1) {
-                ParticleTrails.predictionsRemaining--
-            }
-            ParticleTrails.particleAddedThisTick = false
         }
 
         // Follows Thorn's position, which is applied on the game thread.
@@ -134,11 +132,12 @@ object BearTracker {
     }
 
     private fun updateSpawnSpot() {
-        if (spawning()) return
-        if (ParticleTrails.spawnPrediction.y != 0.0 && SpiritBear.experimental) {
-            spawnSpot = ParticleTrails.spawnPrediction
+        val lock = ParticleTrails.lock
+        if (lock != null && SpiritBear.particleTimer) {
+            spawnSpot = lock.spawnSpot
             return
         }
+        if (spawning()) return
         val thorn = Mobs.thorn ?: return
         // Bears spawn about 0.7 from the middle, on the side Thorn was on when the spawn started, at y 69.85.
         val angle = atan2(thorn.z - Arena.MIDDLE.z, thorn.x - Arena.MIDDLE.x)

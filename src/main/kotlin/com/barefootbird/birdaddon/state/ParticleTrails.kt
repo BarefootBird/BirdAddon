@@ -8,207 +8,71 @@ import net.minecraft.core.particles.DustParticleOptions
 import net.minecraft.core.particles.ParticleOptions
 import net.minecraft.network.protocol.game.ClientboundLevelParticlesPacket
 import net.minecraft.world.phys.Vec3
-import kotlin.math.abs
-import kotlin.math.floor
-import kotlin.math.roundToInt
 
+/**
+ * Watches the dust trail of a spawning bear and works out from it when and where the bear will appear (see
+ * [BearTrail]). Particle packets and server ticks both arrive on the network thread, so everything here runs there,
+ * like [BearTracker]. The game thread only reads [lock].
+ */
 object ParticleTrails {
+    /** What the current bear's trail says, or null until enough of it has been seen. Kept until the bear dies. */
+    @Volatile var lock: BearTrail.Lock? = null
+        private set
 
-    data class TimedParticle(
-        val pos: Vec3,
-        val createdTick: Int,
-        var linearPortion: Boolean = false,
-        var prediction: Boolean = false
-    )
+    /** The bear dust's colour, the same on all three channels. */
+    private const val BEAR_DUST = 0.09803922f
+    /** How long particles are kept to pair up with later ones. Steps on the trail are a tick apart. */
+    private const val KEEP_TICKS = 8
 
-    @Volatile var predictionsRemaining = -1
-    var particleAddedThisTick = false
+    private val recent = ArrayList<BearTrail.Particle>()
+    /** The spawn [recent] and [lock] belong to. */
+    private var spawnStart = -1
+    /** Set from the game thread; the reset itself happens on the network thread. */
+    @Volatile private var resetPending = false
 
-    private val target = Arena.MIDDLE
-    private const val EPSILON = 0.0001
-    private const val EPSILON_SQ = EPSILON * EPSILON
-
-    // Particles trails have a linear portion where the particles head towards the middle of the arena
-    // This function checks if 2 particles are within a certain tolerance (epsilon) of that line
-    private fun isLinearToMid(a: Vec3, b: Vec3): Boolean {
-        val line = b.subtract(a)
-        val lengthSq = line.lengthSqr()
-
-        if (lengthSq == 0.0) return false
-
-        val toTarget = target.subtract(a)
-        return line.cross(toTarget).lengthSqr() <= EPSILON_SQ * lengthSq
+    private fun isBearDust(particle: ParticleOptions): Boolean {
+        val color = (particle as? DustParticleOptions)?.color ?: return false
+        return color.x() == BEAR_DUST && color.y() == BEAR_DUST && color.z() == BEAR_DUST
     }
 
+    private fun reset() {
+        resetPending = false
+        recent.clear()
+        spawnStart = -1
+        lock = null
+    }
 
-    val particles = mutableListOf<TimedParticle>()
-
-    @Volatile var spawnPrediction = Vec3(0.0, 0.0, 0.0)
-
-    /*
-    * if there are missing particles between p1 and p2 that didn't spawn due to
-    * particle cap or render distance or whatever else then this scales it accordingly
-    */
-    fun getParticleStep(delta: Vec3): Vec3? {
-
-        /*
-        * When the particles spawn, the usual difference in y values of particles that are next to each other
-        * Varies but falls somewhere within the bounds of 0.36 and 0.4 so 0.38 is very roughly the avg y delta
-        */
-        val spacing = 0.38
-
-        val particleSteps = (abs(delta.y) / spacing).roundToInt()
-            .coerceAtLeast(1)
-
-        val perSegmentY = abs(delta.y) / particleSteps
-
-        // Make sure that the result is within the expected bounds
-        return if (perSegmentY in 0.36..0.4) {
-            delta.scale(1.0 / particleSteps)
-        } else {
-            null
+    private fun onBearDust(pos: Vec3) {
+        val start = BearTracker.spawnStartTimes.lastOrNull() ?: return
+        if (start != spawnStart) {
+            reset()
+            spawnStart = start
         }
+        if (lock != null) return
+        val particle = BearTrail.Particle(pos, Boss.ticks)
+        lock = BearTrail.findArc(recent, particle, start)
+            ?: recent.firstOrNull { BearTrail.isStraightStep(it, particle) }?.let { BearTrail.lockStraight(pos, particle.tick) }
+        recent += particle
     }
-
-    private fun quantizeToGrid(pos: Vec3): Vec3 =
-        Vec3(
-            floor(pos.x * 32) / 32,
-            floor(pos.y * 32) / 32,
-            floor(pos.z * 32) / 32
-        )
-
-    fun generatePredictions(): List<TimedParticle> {
-        val linear = particles.filter { it.linearPortion }
-        if (linear.size < 2) return emptyList()
-
-
-        val first = linear[0].pos
-        val second = linear[1].pos
-
-        val lower = if (first.y < second.y) first else second
-        val upper = if (first.y < second.y) second else first
-
-        // Get a vector pointing from the upper particle to lower
-        val delta = lower.subtract(upper)
-
-        // Scale the delta to account for missing particles due to server being weird
-        val step = getParticleStep(delta) ?: return emptyList()
-
-        // The actual lower bound of how low particles can spawn is not a constant and does vary somewhat
-        // But it is generally between 69.695 and 69.697
-        // I have no idea what the actual function for the lower bound is or how to find it
-        val particleLowerBound = 69.6969
-
-        // Start projecting from the lower particle to create a sequence of predicted particles
-        val predictions = generateSequence(lower.add(step)) { it.add(step) }
-            .takeWhile { it.y > particleLowerBound }
-            .map { TimedParticle(it, Boss.ticks) }
-            .toList()
-
-        if (predictions.isEmpty()) {
-            return emptyList()
-        }
-
-        // The last particle quantized on to a 1/32 grid is where the bear spawns
-        spawnPrediction = quantizeToGrid(predictions.last().pos)
-
-        return predictions
-    }
-
-    // Returns how many more particles there are predicted to be based on the position of the current particle
-    fun getPredictionsRemaining(pos: Vec3): Int {
-        // Find the prediction that represents the current particle position
-        val closestPrediction = predictions.minByOrNull { it.pos.distanceToSqr(pos) } ?: return -1
-
-        return predictions.size - predictions.indexOf(closestPrediction)
-    }
-
-    private fun isPotentialBearParticle(particle: ParticleOptions): Boolean {
-        val dustParticle = particle as? DustParticleOptions ?: return false
-
-        val col = dustParticle.color
-
-        val bearDustColorComponent = 0.09803922f
-
-        return col.x == bearDustColorComponent &&
-                col.y == bearDustColorComponent &&
-                col.z == bearDustColorComponent
-    }
-
-    @Volatile var predictions = emptyList<TimedParticle>()
-
-    val candidatePairs = mutableListOf<Pair<TimedParticle, TimedParticle>>()
 
     init {
-        on<LevelEvent.Load> {
-            predictions = emptyList()
-            predictionsRemaining = -1
-            particles.clear()
-            candidatePairs.clear()
-        }
+        on<LevelEvent.Load> { resetPending = true }
 
         on<TickEvent.Server> {
-            if (!Boss.inBoss()) return@on
-            val cutoff = Boss.ticks - 8
-
-            particles.removeIf { it.createdTick < cutoff }
-            candidatePairs.removeIf { it.first.createdTick < cutoff || it.second.createdTick < cutoff }
-
-            if (BearTracker.spawnTimes.isNotEmpty()) {
-                // Reset the counters a few ticks after the bear spawns
-                if (Boss.ticks >= BearTracker.spawnTimes.last() + 3 && BearTracker.spawnStartTimes.size == BearTracker.spawnTimes.size) {
-                    predictions = emptyList()
-                    predictionsRemaining = -1
-                    spawnPrediction = Vec3(0.0, 0.0, 0.0)
-                }
+            if (resetPending) reset()
+            // Nothing to keep once the bear is dead and the next one hasn't started.
+            if (!BearTracker.spawning() && !BearTracker.spawned()) {
+                if (spawnStart >= 0) reset()
+                return@on
             }
+            val cutoff = Boss.ticks - KEEP_TICKS
+            recent.removeIf { it.tick < cutoff }
         }
 
-        onReceive<ClientboundLevelParticlesPacket> { event ->
-            if (!Boss.inBoss()) return@onReceive
-            if (!BearTracker.spawning()) return@onReceive
-            val packet = event.packet as? ClientboundLevelParticlesPacket ?: return@onReceive
-            if (!isPotentialBearParticle(packet.particle)) return@onReceive
-
-            val newParticle = TimedParticle(
-                Vec3(packet.x, packet.y, packet.z),
-                Boss.ticks
-            )
-
-            for ((first, second) in candidatePairs) {
-                if (isLinearToMid(first.pos, newParticle.pos) && isLinearToMid(second.pos, newParticle.pos)) {
-                    first.linearPortion = true
-                    second.linearPortion = true
-                    newParticle.linearPortion = true
-
-                    particleAddedThisTick = true
-
-                    val particles = listOf(first, second, newParticle)
-
-                    val lowest = particles.minBy { it.pos.y }
-
-                    val remaining = getPredictionsRemaining(lowest.pos)
-                    // Bear timer should never go up once predictions are found
-                    if (predictionsRemaining !in 0..remaining) {
-                        predictionsRemaining = remaining
-                    }
-
-                    break
-                }
-
-            }
-
-            for (existing in particles) {
-                if (isLinearToMid(existing.pos, newParticle.pos)) {
-                    candidatePairs.add(Pair(existing, newParticle))
-                }
-            }
-
-            particles += newParticle
-
-            if (predictions.isEmpty() && newParticle.linearPortion) {
-                predictions = generatePredictions()
-            }
+        onReceive<ClientboundLevelParticlesPacket> {
+            if (resetPending) reset()
+            if (!Boss.inBoss() || !BearTracker.spawning() || !isBearDust(particle)) return@onReceive
+            onBearDust(Vec3(x, y, z))
         }
     }
 }
