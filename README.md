@@ -68,7 +68,7 @@ When updating from a version that needed Odin, your settings, waypoints and pers
 
 ## Credits
 
-Some rendering code (rounded GUI shapes and world boxes/lines) is adapted from [Odin](https://github.com/odtheking/Odin), used under the BSD 3-Clause License.
+A lot of code is adapted from [Odin](https://github.com/odtheking/Odin), used under the BSD 3-Clause License.
 
 ## Bug Reports & Feedback
 
