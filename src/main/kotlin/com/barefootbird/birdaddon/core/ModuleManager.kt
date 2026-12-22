@@ -69,8 +69,11 @@ object ModuleManager {
                 // Not saved under its own name yet: take over from the modules it replaced, if any were saved.
                 for (legacy in module.legacy) {
                     val old = saved[legacy.name.lowercase()] ?: continue
-                    val toggleOn = legacy.toggle == null ||
-                        runCatching { old.getAsJsonObject("settings")?.get(legacy.toggle)?.asBoolean }.getOrNull() != false
+                    val toggleOn = legacy.toggle == null || runCatching {
+                        // A switch, or a HUD element with its own "enabled".
+                        val value = old.getAsJsonObject("settings")?.get(legacy.toggle)
+                        if (value is JsonObject) value.get("enabled")?.asBoolean else value?.asBoolean
+                    }.getOrNull() != false
                     apply(module, old, legacy.renames, toggleOn)
                     break
                 }

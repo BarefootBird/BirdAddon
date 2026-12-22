@@ -1,5 +1,6 @@
 package com.barefootbird.birdaddon.features
 
+import com.barefootbird.birdaddon.core.Category
 import com.barefootbird.birdaddon.state.Boss
 import com.barefootbird.birdaddon.core.settings.BooleanSetting
 import com.barefootbird.birdaddon.core.events.MessageEvent.Chat
@@ -9,6 +10,7 @@ import com.barefootbird.birdaddon.core.Module
 object HideMessages: Module(
     name = "Hide Messages",
     description = "Hides some messages in m4",
+    category = Category.CLEANUP,
 ) {
     private val crowd by BooleanSetting("Crowd", true, desc = "Hides the messages from crowd")
     private val thorn by BooleanSetting("Thorn", true, desc = "Hides the messages from thorn")

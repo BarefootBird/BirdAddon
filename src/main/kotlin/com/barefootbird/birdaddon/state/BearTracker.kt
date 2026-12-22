@@ -6,7 +6,7 @@ import com.barefootbird.birdaddon.core.events.TickEvent
 import com.barefootbird.birdaddon.core.events.on
 import com.barefootbird.birdaddon.core.events.onReceive
 import com.barefootbird.birdaddon.core.mc
-import com.barefootbird.birdaddon.features.SpiritBear
+import com.barefootbird.birdaddon.features.BearTimer
 import net.minecraft.core.BlockPos
 import net.minecraft.network.protocol.game.ClientboundBlockUpdatePacket
 import net.minecraft.network.protocol.game.ClientboundEntityEventPacket
@@ -112,7 +112,7 @@ object BearTracker {
             if (!Boss.running || !spawning()) return@on
             // Counting down to the tick the trail gives beats re-syncing on later particles, which come late or bunched.
             val lock = ParticleTrails.lock
-            if (SpiritBear.particleTimer && lock != null) {
+            if (BearTimer.particleTimer && lock != null) {
                 bearTimer = (lock.spawnTick - Boss.ticks).coerceAtLeast(0)
             } else {
                 bearTimer--
@@ -133,7 +133,7 @@ object BearTracker {
 
     private fun updateSpawnSpot() {
         val lock = ParticleTrails.lock
-        if (lock != null && SpiritBear.particleTimer) {
+        if (lock != null && BearTimer.particleTimer) {
             spawnSpot = lock.spawnSpot
             return
         }

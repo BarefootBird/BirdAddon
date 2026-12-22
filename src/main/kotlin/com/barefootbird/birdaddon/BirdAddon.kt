@@ -24,9 +24,12 @@ import com.barefootbird.birdaddon.features.MobCounters
 import com.barefootbird.birdaddon.features.OverkillDisplay
 import com.barefootbird.birdaddon.features.Rabbits
 import com.barefootbird.birdaddon.features.Timer
-import com.barefootbird.birdaddon.features.RenderOptimizer
+import com.barefootbird.birdaddon.features.HideCrowd
+import com.barefootbird.birdaddon.features.HideArmorStands
+import com.barefootbird.birdaddon.features.HideParticles
 import com.barefootbird.birdaddon.features.Sounds
-import com.barefootbird.birdaddon.features.SpiritBear
+import com.barefootbird.birdaddon.features.BearSplits
+import com.barefootbird.birdaddon.features.BearTimer
 import com.barefootbird.birdaddon.features.Tac
 import com.barefootbird.birdaddon.features.ThornStunTimer
 import com.barefootbird.birdaddon.features.Trajectories
@@ -70,8 +73,8 @@ object BirdAddon : ClientModInitializer {
 
         // Register modules by adding to the list
         ModuleManager.register(
-            SpiritBear, Highlight, Timer, ThornStunTimer, OverkillDisplay,
-            Titles, MobCounters, Tac, HideMessages, ExtraStats, Sounds, RenderOptimizer, Trajectories,
+            BearTimer, BearSplits, Highlight, Timer, ThornStunTimer, OverkillDisplay,
+            Titles, MobCounters, Tac, HideMessages, ExtraStats, Sounds, HideParticles, HideArmorStands, HideCrowd, Trajectories,
             Rabbits,
             CustomWaypoints, BearWaypoint, BowWaypoint, DecoyWaypoint, CaveWaypoint,
         )

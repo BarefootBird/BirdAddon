@@ -1,5 +1,6 @@
 package com.barefootbird.birdaddon.features
 
+import com.barefootbird.birdaddon.core.Category
 import com.barefootbird.birdaddon.state.Boss
 
 import com.barefootbird.birdaddon.core.events.M4Event
@@ -22,6 +23,7 @@ import net.minecraft.network.chat.Component
 object Titles: Module(
     name = "Titles",
     description = "Custom Titles for m4 (leave them blank to disable them)",
+    category = Category.CLEANUP,
 ) {
     private val hideDefault by BooleanSetting("Hide Default Titles", true, desc = "Hides the titles for picking up bows and bears dying")
     private val titleDuration by NumberSetting("Title Duration Ticks", 20, 1..200, 1, "How long to display the title for")

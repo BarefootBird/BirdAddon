@@ -64,4 +64,11 @@ class LegacyModuleTest {
         assertTrue(bear.depth)
         assertEquals(false, bow.depth)
     }
+
+    @Test
+    fun `a HUD element can be the old switch`() {
+        load("""[{"name": "Old", "enabled": true, "settings": {"Bear On": {"relX": 0.5, "enabled": false}, "Bow On": {"relX": 0.5, "enabled": true}}}]""")
+        assertFalse(bear.enabled)
+        assertTrue(bow.enabled)
+    }
 }

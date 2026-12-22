@@ -85,7 +85,7 @@ abstract class Module(
  * A module that was split up or renamed. When config.json has no entry for the new module yet, its settings are
  * read from the old module's entry instead: by the same name, or by the old name in [renames] (old to new).
  * The new module starts enabled if the old one was, and, if [toggle] names one of the old module's on/off
- * settings, only if that was on too.
+ * settings or HUD elements, only if that was on too.
  */
 class LegacyModule(
     val name: String,

@@ -243,8 +243,11 @@ object Trajectories : Module(
             if (cannonLines && Cannons.waveNear()) cannonCurves?.forEach { drawLine(it, cannonColor, depth) }
 
             val now = ServerTick.now + ServerTick.partial()
-            for (path in paths.values) {
+            val level = mc.level
+            for ((id, path) in paths) {
                 if (if (path.sheep) !sheep else !cows) continue
+                // Dead animals stay in the world for their death animation; stop drawing as soon as they die.
+                if (level?.getEntity(id)?.isAlive == false) continue
                 val color = if (path.sheep) Highlight.sheepColor else Highlight.cowColor
                 drawLine(path.curve, color, depth)
                 path.landing?.let {

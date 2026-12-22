@@ -1,5 +1,6 @@
 package com.barefootbird.birdaddon.features
 
+import com.barefootbird.birdaddon.core.Category
 import com.barefootbird.birdaddon.state.Boss
 import com.barefootbird.birdaddon.core.settings.BooleanSetting
 import com.barefootbird.birdaddon.core.Module
@@ -8,6 +9,7 @@ import com.barefootbird.birdaddon.core.Module
 object Sounds: Module(
     name = "Sounds",
     description = "Mutes annoying sounds in m4 boss",
+    category = Category.CLEANUP,
 ) {
     private val muteAnimalSounds by BooleanSetting("Mute animals", true, desc = "Mutes the sounds of m4 animals")
     private val muteThorn by BooleanSetting("Mute Thorn", true, desc = "Mutes thorn")

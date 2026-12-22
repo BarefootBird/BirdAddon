@@ -1,65 +1,33 @@
 package com.barefootbird.birdaddon.features
 
-import com.barefootbird.birdaddon.state.Boss
+import com.barefootbird.birdaddon.core.Colors
+import com.barefootbird.birdaddon.core.LegacyModule
+import com.barefootbird.birdaddon.core.Module
 import com.barefootbird.birdaddon.core.config.ModConfig
+import com.barefootbird.birdaddon.core.events.LevelEvent
 import com.barefootbird.birdaddon.core.events.M4Event
+import com.barefootbird.birdaddon.core.events.on
 import com.barefootbird.birdaddon.core.modMessage
+import com.barefootbird.birdaddon.core.render.textDim
+import com.barefootbird.birdaddon.core.settings.NumberSetting
+import com.barefootbird.birdaddon.core.settings.StringSetting
+import com.barefootbird.birdaddon.core.toFixed
 import com.barefootbird.birdaddon.state.BearTracker
+import com.barefootbird.birdaddon.state.Boss
+import com.barefootbird.birdaddon.state.Dungeon
 import com.google.gson.Gson
 import com.google.gson.GsonBuilder
 import com.google.gson.reflect.TypeToken
-import com.barefootbird.birdaddon.core.settings.BooleanSetting
-import com.barefootbird.birdaddon.core.events.LevelEvent
-import com.barefootbird.birdaddon.core.events.on
-import com.barefootbird.birdaddon.core.Module
-import com.barefootbird.birdaddon.core.Colors
-import com.barefootbird.birdaddon.core.render.textDim
-import com.barefootbird.birdaddon.core.toFixed
-import com.barefootbird.birdaddon.state.ParticleTrails
-import com.barefootbird.birdaddon.core.settings.withDependency
-import com.barefootbird.birdaddon.core.settings.NumberSetting
-import com.barefootbird.birdaddon.core.settings.StringSetting
-import com.barefootbird.birdaddon.core.events.RenderExtractEvent
-import com.barefootbird.birdaddon.core.render.drawLine
-import com.barefootbird.birdaddon.state.Dungeon
 import net.minecraft.client.gui.GuiGraphicsExtractor
 
-object SpiritBear: Module(
-    name = "Spirit Bear",
-    description = "Shows the state of the spirit bear spawns",
+object BearSplits : Module(
+    name = "Bear Splits",
+    description = "Shows the split times of each bear, and sends your personal best for each bear's spawn in chat",
+    legacy = listOf(LegacyModule("Spirit Bear", toggle = "Spirit Bear Splits", renames = mapOf("Spirit Bear Splits" to "Bear Splits"))),
 ) {
-
-    private val hud by TextHUD(name, "Displays the current state of Spirit Bear in the HUD.", true, example = { parseTemplate(killPhaseText, 1, "§c1.55s", 0, 30) }) {
-        timerText()
-    }
-    val particleTimer by BooleanSetting("Particle Bear Timer", true, "Times the spawn and finds the bear spot from the bear's particle trail. Falls back to a 3.5s countdown until the trail has been seen")
-    val particleRender by BooleanSetting("Render Particle Prediction", false, "Draws the straight part of the trail, filling in as the bear gets closer to spawning").withDependency { particleTimer }
-    val interpolation by BooleanSetting("Smooth Line", false, "Makes the progress of the line smooth").withDependency { particleRender }
-
-    private val splitsHud by HUD("Spirit Bear Splits", "Displays Spirit Bear split times in the HUD.", true, example = { drawLines(exampleSplitLines()) }) {
+    private val splitsHud by HUD(name, "Displays the split times of each bear.", false, example = { drawLines(exampleSplitLines()) }) {
         drawLines(splitLines())
     }
-
-    private val killPhaseText by StringSetting(
-        "Kill Phase Text",
-        $$"§6Bear $bear: §a$kills/$cap",
-        desc = $$"HUD format for when bears are being killed",
-        placeholder = $$"§6Bear $bear: §a$kills/$cap"
-    )
-
-    private val spawningText by StringSetting(
-        "Spawning Text",
-        $$"§6Bear $bear: §c$timer",
-        desc = $$"HUD format for when bear is about to spawn",
-        placeholder = $$"§6Bear $bear: §c$timer"
-    )
-
-    private val spawnedText by StringSetting(
-        "Spawned Text",
-        $$"§6Bear $bear: §4!",
-        desc = $$"HUD format for when bear has spawned",
-        placeholder = $$"§6Bear $bear: §4!"
-    )
 
     private val splitText by StringSetting(
         "Split Text",
@@ -77,8 +45,6 @@ object SpiritBear: Module(
         placeholder = $$"§7Total: §b$total"
     )
 
-    private val showTicks by BooleanSetting("Show Timer in Ticks", false, desc = "Changes the timer to be in ticks instead of seconds")
-
     private val decimals by NumberSetting("Decimals", 2, 1..2, 1, "How many decimals to show")
 
     private val personalBestsFile = ModConfig.file("personalbests.json")
@@ -93,42 +59,6 @@ object SpiritBear: Module(
         val deathTime: Int,
         val killTime: Int
     )
-
-    private fun timerText(): String {
-        if (!Boss.inBoss()) return ""
-
-        val text = when {
-            BearTracker.spawning() -> spawningText
-            BearTracker.spawned() -> spawnedText
-            else -> killPhaseText
-        }
-
-        val bear = BearTracker.killTimes.size + 1
-        val kills = BearTracker.kills
-        val cap = BearTracker.maxKills
-
-        val timerValue = when {
-            BearTracker.spawning() -> {
-                val ticksLeft = BearTracker.bearTimer.toDouble()
-                if (showTicks) {
-                    ticksLeft.toFixed(0).padStart(2, '0')
-                } else {
-                    "${(ticksLeft / 20.0).toFixed(decimals)}s"
-                }
-            }
-            else -> "n/a"
-        }
-
-        return parseTemplate(text, bear, timerValue, kills, cap)
-    }
-
-    private fun parseTemplate(template: String, bear: Int, timer: String, kills: Int, cap: Int): String {
-        return template
-            .replace($$"$bear", bear.toString())
-            .replace($$"$timer", timer)
-            .replace($$"$kills", kills.toString().padStart(2, '0'))
-            .replace($$"$cap", cap.toString())
-    }
 
     private fun GuiGraphicsExtractor.drawLines(lines: List<String>): Pair<Int, Int> {
         var width = 0
@@ -290,9 +220,6 @@ object SpiritBear: Module(
         modMessage("§d$key §7took §b${seconds.toFixed(2)} §7$pbMessage")
     }
 
-    private var displayedProgress = 0.0
-    private var lastFrameNanos = 0L
-
     init {
         loadPersonalBests()
 
@@ -309,37 +236,6 @@ object SpiritBear: Module(
         on<LevelEvent.Load> {
             completedSplits.clear()
             loadPersonalBests()
-        }
-
-        on<RenderExtractEvent> {
-            if (!particleRender || !particleTimer || !Boss.inBoss() || !BearTracker.spawning()) return@on
-
-            val lock = ParticleTrails.lock ?: return@on
-            val total = lock.spawnTick - lock.startTick
-            if (total <= 0) return@on
-            // A lock found from the curve starts at the curve's end, a few ticks ahead, so the line waits there.
-            val targetProgress = ((Boss.ticks - lock.startTick).toDouble() / total).coerceIn(0.0, 1.0)
-
-            val now = System.nanoTime()
-            val dt = if (lastFrameNanos == 0L) 0.0
-            else ((now - lastFrameNanos) / 1_000_000_000.0).coerceAtMost(0.1)
-            lastFrameNanos = now
-
-            val progress = if (interpolation) {
-                val alpha = 1 - kotlin.math.exp(-12 * dt)
-                displayedProgress += (targetProgress - displayedProgress) * alpha
-                displayedProgress
-            } else {
-                displayedProgress = targetProgress
-                targetProgress
-            }
-
-            val start = lock.start
-            val end = lock.end
-            val split = start.add(end.subtract(start).scale(progress))
-
-            drawLine(listOf(start, split), Colors.MINECRAFT_LIGHT_PURPLE, false, 10f)
-            drawLine(listOf(split, end), Colors.MINECRAFT_GRAY, false, 10f)
         }
     }
 }

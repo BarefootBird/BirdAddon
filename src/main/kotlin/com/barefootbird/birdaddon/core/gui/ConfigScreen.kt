@@ -645,18 +645,17 @@ class ConfigScreen : CompatScreen(Component.literal("BirdAddon")) {
     }
 
     /**
-     * Gives a panel that has never been placed a spot: the first is centred, and each one after goes to the right
-     * of the one before, or to its left if there's no room. Then keeps it on screen.
+     * Gives a panel that has never been placed a spot: the first goes at the left edge, and each one after goes to
+     * the right of the one before, at the same height. Then keeps it on screen.
      */
     private fun place(panel: Panel) {
         val state = panel.state
         if (state.x < 0) {
             val previous = Category.entries.getOrNull(panel.category.ordinal - 1)?.let { panelStates.getValue(it) }
             if (previous == null || previous.x < 0) {
-                state.x = (uiWidth - Theme.ROW_WIDTH) / 2
+                state.x = PANEL_GAP
             } else {
-                val rightOf = previous.x + Theme.ROW_WIDTH + PANEL_GAP
-                state.x = if (rightOf + Theme.ROW_WIDTH <= uiWidth) rightOf else previous.x - Theme.ROW_WIDTH - PANEL_GAP
+                state.x = previous.x + Theme.ROW_WIDTH + PANEL_GAP
                 state.y = previous.y
             }
         }

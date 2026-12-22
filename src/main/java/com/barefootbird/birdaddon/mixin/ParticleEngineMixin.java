@@ -1,6 +1,6 @@
 package com.barefootbird.birdaddon.mixin;
 
-import com.barefootbird.birdaddon.features.RenderOptimizer;
+import com.barefootbird.birdaddon.features.HideParticles;
 import net.minecraft.client.particle.*;
 import net.minecraft.core.particles.ParticleOptions;
 import org.spongepowered.asm.mixin.Mixin;
@@ -14,6 +14,6 @@ final class ParticleEngineMixin {
 
     @Inject(method = "createParticle", at = @At("HEAD"), cancellable = true)
     private void birdaddon$onAdd(ParticleOptions particleOptions, double d, double e, double f, double g, double h, double i, CallbackInfoReturnable<Particle> cir) {
-        if (M4Gate.open && RenderOptimizer.shouldHideParticle(particleOptions)) cir.setReturnValue(null);
+        if (M4Gate.open && HideParticles.shouldHide(particleOptions)) cir.setReturnValue(null);
     }
 }
