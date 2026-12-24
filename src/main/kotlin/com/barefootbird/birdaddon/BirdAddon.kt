@@ -7,6 +7,7 @@ import com.barefootbird.birdaddon.commands.waypointCommand
 import com.barefootbird.birdaddon.features.BearWaypoint
 import com.barefootbird.birdaddon.features.BowWaypoint
 import com.barefootbird.birdaddon.features.CaveWaypoint
+import com.barefootbird.birdaddon.features.LeafWaypoint
 import com.barefootbird.birdaddon.features.CustomWaypoints
 import com.barefootbird.birdaddon.features.DecoyWaypoint
 import com.barefootbird.birdaddon.features.ExtraStats
@@ -76,7 +77,7 @@ object BirdAddon : ClientModInitializer {
             BearTimer, BearSplits, Highlight, Timer, ThornStunTimer, OverkillDisplay,
             Titles, MobCounters, Tac, HideMessages, ExtraStats, Sounds, HideParticles, HideArmorStands, HideCrowd, Trajectories,
             Rabbits,
-            CustomWaypoints, BearWaypoint, BowWaypoint, DecoyWaypoint, CaveWaypoint,
+            CustomWaypoints, BearWaypoint, BowWaypoint, DecoyWaypoint, CaveWaypoint, LeafWaypoint,
         )
     }
 }
